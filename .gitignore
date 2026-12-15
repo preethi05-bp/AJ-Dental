@@ -1,0 +1,21 @@
+# Dependencies & build artifacts
+node_modules/
+prototype/node_modules/
+prototype/dist/
+prototype/.vite/
+wordpress-theme/aj-dental-premium/assets/dist/
+*.log
+npm-debug.log*
+
+# Raw crawled images kept locally for audit, excluded from git history bloat
+assets/reference-downloads/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Temporary test environments
+.wp-test-site/
+*.tmp
