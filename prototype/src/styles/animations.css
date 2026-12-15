@@ -1,0 +1,78 @@
+/* ==========================================================================
+   Motion Helpers & Reduced-Motion Safety
+   ========================================================================== */
+
+[data-reveal] {
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aj-preloader {
+    display: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .btn:hover,
+  .editorial-card:hover,
+  .treatment-card:hover,
+  .dentist-card:hover,
+  .floating-whatsapp:hover {
+    transform: none !important;
+  }
+}
+
+html[data-calm-mode='true'] .aj-preloader {
+  display: none !important;
+}
+
+html[data-calm-mode='true'] [data-reveal] {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html[data-calm-mode='true'] .btn:hover,
+html[data-calm-mode='true'] .editorial-card:hover,
+html[data-calm-mode='true'] .treatment-card:hover,
+html[data-calm-mode='true'] .dentist-card:hover,
+html[data-calm-mode='true'] .floating-whatsapp:hover {
+  transform: none !important;
+}
+
+/* Vertical Clinical Thread accent for editorial sections */
+.clinical-thread {
+  position: relative;
+  padding-left: 1.75rem;
+}
+
+.clinical-thread::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.4rem;
+  bottom: 0.4rem;
+  width: 1px;
+  background: linear-gradient(180deg, var(--aj-champagne), rgba(199, 163, 107, 0.15));
+}
+
+.clinical-thread__node {
+  position: relative;
+  padding-bottom: 1.65rem;
+}
+
+.clinical-thread__node:last-child {
+  padding-bottom: 0;
+}
+
+.clinical-thread__node::before {
+  content: '';
+  position: absolute;
+  left: calc(-1.75rem - 4px);
+  top: 0.42rem;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--aj-champagne);
+  box-shadow: 0 0 0 4px rgba(199, 163, 107, 0.18);
+}
