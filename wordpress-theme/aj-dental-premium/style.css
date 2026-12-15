@@ -1,0 +1,39 @@
+/*
+Theme Name:   AJ Dental Premium
+Theme URI:    https://ajmultispecialitydentalclinics.com/
+Author:       AJ Multispeciality Dental Clinic
+Description:  Custom immersive luxury medical WordPress theme for AJ Multispeciality Dental Clinic featuring an interactive 3D anatomical molar hero, smile-arc editorial transitions, customizable sections via WordPress Customizer, Gutenberg support, and full accessibility.
+Version:      1.0.0
+Requires at least: 6.2
+Tested up to: 6.7
+Requires PHP: 8.0
+License:      GPL-2.0-or-later
+License URI:  https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain:  aj-dental-premium
+*/
+
+/* WordPress & Gutenberg Helper Adjustments */
+.alignwide {
+  max-width: var(--container-max);
+  margin-inline: auto;
+}
+
+.alignfull {
+  width: 100%;
+  max-width: none;
+}
+
+.wp-block-group.form-card,
+.wp-block-group.editorial-card {
+  margin-block: 1.5rem;
+}
+
+.admin-bar .site-header {
+  top: 32px;
+}
+
+@media (max-width: 782px) {
+  .admin-bar .site-header {
+    top: 46px;
+  }
+}

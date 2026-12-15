@@ -1,0 +1,106 @@
+/* ==========================================================================
+   AJ Multispeciality Dental Clinic — Design System Tokens
+   Aesthetic: Clinical Atelier (Warm Ivory, Deep Clinical Obsidian, Champagne)
+   ========================================================================== */
+
+:root {
+  /* Core Surfaces */
+  --aj-ivory: #faf7f2;
+  --aj-alabaster: #f3ede3;
+  --aj-surface: #ffffff;
+  --aj-surface-warm: #fdfbf8;
+  --aj-obsidian: #13181c;
+  --aj-obsidian-elevated: #1b2228;
+  --aj-midnight-teal: #182a30;
+
+  /* Ink & Text Hierarchy */
+  --aj-ink: #161b1f;
+  --aj-ink-secondary: #434d56;
+  --aj-ink-muted: #606c75;
+  --aj-ivory-text: #f7f3ec;
+  --aj-ivory-secondary: #d2cbc0;
+  --aj-ivory-muted: #a8b2b8;
+
+  /* Champagne Gold Accents */
+  --aj-champagne: #c7a36b;
+  --aj-champagne-light: #e2c799;
+  --aj-champagne-text: #84632f; /* >= 4.6:1 WCAG AA on #FAF7F2 */
+  --aj-champagne-soft: rgba(199, 163, 107, 0.14);
+
+  /* Clinical & Wing Accents */
+  --aj-clinical-blue: #235c6d;
+  --aj-clinical-mist: #e8f2f5;
+  --aj-clinical-cyan: #76b6c7;
+  --aj-pedo-bg: #fcf3e8;
+  --aj-pedo-accent: #b85c35;
+  --aj-pedo-soft: rgba(184, 92, 53, 0.12);
+
+  /* Semantic Status */
+  --aj-success: #1f6f54;
+  --aj-success-bg: #e7f4ee;
+  --aj-error: #a63434;
+  --aj-error-bg: #fbeaea;
+  --aj-warning: #8f601d;
+  --aj-warning-bg: #fdf3e2;
+
+  /* Borders & Hairlines */
+  --aj-border: rgba(22, 27, 31, 0.1);
+  --aj-border-strong: rgba(22, 27, 31, 0.2);
+  --aj-border-dark: rgba(247, 243, 236, 0.13);
+  --aj-border-gold: rgba(199, 163, 107, 0.38);
+
+  /* Typography */
+  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Type Scale */
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.35rem;
+  --text-2xl: clamp(1.5rem, 2.2vw, 2rem);
+  --text-3xl: clamp(2rem, 3.2vw, 2.85rem);
+  --text-4xl: clamp(2.5rem, 4.4vw, 3.9rem);
+  --text-hero: clamp(2.65rem, 4.9vw, 4.4rem);
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-pill: 9999px;
+
+  --shadow-subtle: 0 4px 20px rgba(19, 24, 28, 0.04);
+  --shadow-card: 0 12px 36px rgba(19, 24, 28, 0.07);
+  --shadow-elevated: 0 24px 60px rgba(19, 24, 28, 0.14);
+  --shadow-glow-gold: 0 10px 30px rgba(199, 163, 107, 0.24);
+
+  /* Spacing & Layout */
+  --container-max: 1280px;
+  --container-narrow: 920px;
+  --section-py: clamp(4.2rem, 7.5vw, 7rem);
+  --header-h: 82px;
+
+  /* Motion */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-gentle: cubic-bezier(0.37, 0, 0.63, 1);
+  --dur-fast: 180ms;
+  --dur-med: 380ms;
+  --dur-slow: 720ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 1ms;
+    --dur-med: 1ms;
+    --dur-slow: 1ms;
+  }
+}
+
+html[data-calm-mode='true'] {
+  --dur-fast: 1ms;
+  --dur-med: 1ms;
+  --dur-slow: 1ms;
+}
