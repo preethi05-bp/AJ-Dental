@@ -140,10 +140,11 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.3rem;
-  padding: 0.55rem 0.78rem;
-  font-size: 0.87rem;
+  gap: 0.25rem;
+  padding: 0.48rem 0.62rem;
+  font-size: 0.835rem;
   font-weight: 500;
+  white-space: nowrap;
   color: var(--aj-ink-secondary);
   border-radius: var(--radius-pill);
   transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease;
@@ -244,7 +245,7 @@
   justify-content: center;
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 1180px) {
   .nav-desktop {
     display: none;
   }
@@ -803,12 +804,13 @@
   transition: all var(--dur-fast) ease;
 }
 
-.filter-pill:hover {
+.filter-pill:not(.filter-pill--active):hover {
   border-color: var(--aj-champagne);
   color: var(--aj-ink);
 }
 
-.filter-pill--active {
+.filter-pill--active,
+.filter-pill--active:hover {
   background: var(--aj-obsidian);
   border-color: var(--aj-obsidian);
   color: var(--aj-champagne-light);
@@ -1329,7 +1331,7 @@ textarea.form-control {
 .site-footer {
   background: #0e1316;
   color: var(--aj-ivory-secondary);
-  padding-block: clamp(3.5rem, 6vw, 5rem) 2rem;
+  padding-block: clamp(3.5rem, 6vw, 5rem) 4.75rem;
   border-top: 1px solid rgba(199, 163, 107, 0.24);
 }
 
@@ -1398,21 +1400,30 @@ textarea.form-control {
 /* Floating WhatsApp & Mobile Quick Action Bar */
 .floating-whatsapp {
   position: fixed;
-  right: 1.4rem;
-  bottom: 1.4rem;
+  right: 1.25rem;
+  bottom: 1.25rem;
   z-index: 850;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
-  padding: 0.8rem 1.2rem;
+  padding: 0.72rem 1.1rem;
   border-radius: var(--radius-pill);
   background: #17694f;
   color: #ffffff;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   font-weight: 600;
   box-shadow: 0 12px 32px rgba(10, 38, 28, 0.32);
   border: 1px solid rgba(255, 255, 255, 0.18);
-  transition: transform var(--dur-fast) ease, background-color var(--dur-fast) ease;
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+  transition: opacity var(--dur-med) ease, transform var(--dur-med) var(--ease-editorial), background-color var(--dur-fast) ease;
+}
+
+.floating-whatsapp--visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
 }
 
 .floating-whatsapp:hover {

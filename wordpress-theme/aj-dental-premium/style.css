@@ -32,8 +32,13 @@ Text Domain:  aj-dental-premium
   top: 32px;
 }
 
+.admin-bar .mobile-drawer {
+  top: 32px;
+}
+
 @media (max-width: 782px) {
-  .admin-bar .site-header {
+  .admin-bar .site-header,
+  .admin-bar .mobile-drawer {
     top: 46px;
   }
 }

@@ -1,10 +1,19 @@
+import { useEffect, useState } from 'react';
 import { Calendar, MessageCircle, Phone } from 'lucide-react';
 import { CLINIC_INFO, buildWhatsAppUrl } from '../data/clinicData';
 import { useBooking } from '../context/BookingContext';
 
 export function FloatingActions() {
   const { openBooking } = useBooking();
+  const [visible, setVisible] = useState(false);
   const waUrl = buildWhatsAppUrl();
+
+  useEffect(() => {
+    const onScroll = () => setVisible(window.scrollY > 240);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   return (
     <>
@@ -12,7 +21,7 @@ export function FloatingActions() {
         href={waUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="floating-whatsapp"
+        className={`floating-whatsapp ${visible ? 'floating-whatsapp--visible' : ''}`}
         aria-label="Chat on WhatsApp with AJ Multispeciality Dental Clinic"
       >
         <MessageCircle size={18} aria-hidden="true" />

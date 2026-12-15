@@ -25,6 +25,19 @@ class AJ_Seeder {
 	private static function ensure_post_by_slug( $post_type, $slug, $data, $taxonomy = '', $term_name = '', $meta = array() ) {
 		$existing = get_page_by_path( $slug, OBJECT, $post_type );
 		if ( $existing ) {
+			if ( 'page' === $post_type && 'publish' !== $existing->post_status ) {
+				wp_update_post(
+					array(
+						'ID'           => $existing->ID,
+						'post_status'  => 'publish',
+						'post_title'   => $data['post_title'],
+						'post_content' => $data['post_content'],
+					)
+				);
+				foreach ( $meta as $k => $v ) {
+					update_post_meta( $existing->ID, $k, $v );
+				}
+			}
 			return $existing->ID;
 		}
 

@@ -249,7 +249,7 @@ export function PedoCarePage() {
               <span className="eyebrow">Compassionate Guidance</span>
               <h2>A Calming Presence for Your Little One</h2>
               <p className="section-lead">
-                Children respond to warmth, calm energy, and unhurried patience. {CLINIC_INFO.director}
+                Children respond to warmth, calm energy, and unhurried patience. {CLINIC_INFO.director}{' '}
                 brings a reassuring chairside presence that turns anxious first visits into proud
                 achievements.
               </p>

@@ -62,17 +62,15 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
     }
   }
 
-  // 3. Sticky Header & Mega Dropdown & Mobile Drawer
+  // 3. Sticky Header & Floating WhatsApp Scroll Visibility & Mega Dropdown & Mobile Drawer
   const header = document.querySelector('.site-header');
-  if (header) {
-    window.addEventListener(
-      'scroll',
-      () => {
-        header.classList.toggle('site-header--scrolled', window.scrollY > 24);
-      },
-      { passive: true }
-    );
-  }
+  const floatingWa = document.querySelector('.floating-whatsapp');
+  const onScrollUI = () => {
+    if (header) header.classList.toggle('site-header--scrolled', window.scrollY > 24);
+    if (floatingWa) floatingWa.classList.toggle('floating-whatsapp--visible', window.scrollY > 240);
+  };
+  onScrollUI();
+  window.addEventListener('scroll', onScrollUI, { passive: true });
 
   const dropdownWrap = document.querySelector('[data-nav-dropdown-wrap]');
   if (dropdownWrap) {
