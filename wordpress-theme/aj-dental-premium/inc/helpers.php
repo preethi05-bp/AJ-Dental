@@ -300,68 +300,86 @@ function aj_get_faqs_data( $scope = 'all' ) {
 		array(
 			'cat'   => 'Choosing & Booking',
 			'home'  => true,
-			'q'     => 'How do I choose a dental clinic in West Tambaram?',
-			'a'     => 'Look for verified dental surgeon oversight, documented Class-B autoclave sterilization protocols, transparent pre-treatment review of options and timelines, dedicated specialty support for children and restorative procedures, and convenient local clinic timings.',
+			'q'     => 'Where is AJ Multispeciality Dental Clinic located?',
+			'a'     => 'AJ Multispeciality Dental Clinic is located at ' . $cfg['address'] . '. It is easy to reach from West Tambaram, Tambaram bus stand, Tambaram railway station, and Mudichur.',
 		),
 		array(
 			'cat'   => 'Treatments',
 			'home'  => true,
-			'q'     => 'What dental treatments are available at AJ Dental in Tambaram?',
-			'a'     => "AJ Multispeciality Dental Clinic offers 12 core clinical services including Dental Implants, Clear Aligners & Braces, Root Canal Treatment, Crowns & Fixed Bridges, Teeth Whitening & Cosmetic Dentistry, Pediatric Dentistry at Riya's Pedo Care, Gum Treatments & Flap Surgery, Oral Surgery & Wisdom Teeth, Dental Trauma Care, Complete & Partial Dentures, Scaling & Polishing, and Dental Tourism coordination.",
+			'q'     => 'What dental treatments are available at AJ Multispeciality Dental Clinic?',
+			'a'     => "The clinic offers Dental Implants, Clear Aligners & Braces, Root Canal Treatment, Crowns & Fixed Bridges, Teeth Whitening & Fillings, Pediatric Dentistry at Riya's Pedo Care, Gum Treatments & Flap Surgery, Oral Surgery & Wisdom Teeth care, Dental Trauma Care, Complete & Partial Dentures, Scaling & Polishing, and Dental Tourism coordination.",
 		),
 		array(
 			'cat'   => 'Choosing & Booking',
 			'home'  => true,
-			'q'     => 'How can I book an appointment or contact AJ Dental via WhatsApp?',
-			'a'     => 'Request a slot through our online booking form, call ' . $cfg['primary_phone'] . ' or ' . $cfg['secondary_phone'] . ', or message us directly via WhatsApp. Online submissions remain pending until reception confirms your consultation timing.',
-		),
-		array(
-			'cat'   => 'Treatments',
-			'home'  => false,
-			'q'     => 'Does AJ Dental provide dental implants, braces, and clear aligners?',
-			'a'     => 'Yes. Dental Implants are planned using clinical assessments and digital imaging, while orthodontic care includes transparent removable Clear Aligners as well as metal and ceramic braces.',
-		),
-		array(
-			'cat'   => 'Pediatric Dentistry',
-			'home'  => true,
-			'q'     => "Is pediatric dental care available at Riya's Pedo Care?",
-			'a'     => "Yes. Riya's Pedo Care is AJ Multispeciality Dental Clinic's child-focused dental wing in West Tambaram, utilizing gentle Tell-Show-Do visits, pit and fissure sealants, topical fluoride, oral habit guidance, and child-friendly restorations.",
+			'q'     => 'How do I book a dental appointment?',
+			'a'     => 'You can send an appointment request on this website, call ' . $cfg['primary_phone'] . ' or ' . $cfg['secondary_phone'] . ', or message us on WhatsApp. All online requests are confirmed by our reception desk.',
 		),
 		array(
 			'cat'   => 'Location & Timings',
 			'home'  => true,
-			'q'     => 'Where is AJ Multispeciality Dental Clinic located and what are the hours?',
-			'a'     => $cfg['address'] . '. Open ' . $cfg['hours_mon_sat'] . '; ' . $cfg['hours_sunday'] . '.',
+			'q'     => 'What are the clinic opening hours?',
+			'a'     => 'We are open ' . $cfg['hours_mon_sat'] . '. ' . $cfg['hours_sunday'] . '.',
 		),
 		array(
-			'cat'   => 'Clinical Care & Hygiene',
-			'home'  => false,
-			'q'     => 'What happens during my first dental consultation with Dr. Mercy Sakthivel?',
-			'a'     => $cfg['director'] . ' conducts an unhurried oral examination, checks digital X-rays when indicated, explains findings transparently, and discusses suitable treatment options before starting care.',
+			'cat'   => 'Pediatric Dentistry',
+			'home'  => true,
+			'q'     => 'Does the clinic provide dental care for children?',
+			'a'     => "Yes. Riya's Pedo Care is our dedicated children's dental wing in West Tambaram. It offers gentle first visits, cavity checks, sealants, fluoride care, habit guidance, and child-friendly fillings.",
+		),
+		array(
+			'cat'   => 'Choosing & Booking',
+			'home'  => true,
+			'q'     => 'How can I ask about dental treatment costs?',
+			'a'     => 'Treatment costs depend on your tooth condition and the care plan advised after an examination. You can call, WhatsApp, or visit for an evaluation to discuss options and estimates before starting any procedure.',
 		),
 		array(
 			'cat'   => 'Treatments',
 			'home'  => false,
-			'q'     => 'Are root canal treatments and dental fillings uncomfortable?',
-			'a'     => 'Modern local anesthesia, rotary endodontics, and patient-paced care keep root canal therapy and tooth-colored fillings gentle and comfortable.',
+			'q'     => 'Does the clinic offer dental implants, root canal treatment, braces, and aligners?',
+			'a'     => 'Yes. Our multispeciality clinic provides dental implants for missing teeth, root canal treatment to save infected teeth, and both fixed braces and removable clear aligners.',
 		),
 		array(
 			'cat'   => 'Clinical Care & Hygiene',
 			'home'  => false,
-			'q'     => 'What sterilization standards does AJ Multispeciality Dental Clinic follow?',
-			'a'     => 'Reusable instruments undergo ultrasonic cleaning, indicator pouch sealing, and pressurized Class-B autoclave sterilization, paired with fresh single-use disposables for every patient and surface disinfection between visits.',
+			'q'     => 'What happens during my first dental appointment?',
+			'a'     => $cfg['director'] . ' examines your teeth and gums, takes digital X-rays only if needed, explains what is happening in simple language, and shares your treatment choices before any work starts.',
+		),
+		array(
+			'cat'   => 'Choosing & Booking',
+			'home'  => false,
+			'q'     => 'What should I bring to my first dental appointment?',
+			'a'     => 'Please bring any previous dental X-rays or reports, a list of medicines you currently take, and information about any allergies or medical conditions.',
+		),
+		array(
+			'cat'   => 'Problem Care',
+			'home'  => false,
+			'q'     => 'What should I do if I have a sudden toothache?',
+			'a'     => 'Rinse gently with warm salt water and floss carefully to remove trapped food. Do not place aspirin directly on your gums. Call or WhatsApp the clinic promptly so a dentist can examine the cause. If you have spreading facial swelling, fever, or trouble swallowing, seek emergency medical care right away.',
 		),
 		array(
 			'cat'   => 'Clinical Care & Hygiene',
 			'home'  => false,
-			'q'     => 'Are visiting dental specialist consultations available?',
-			'a'     => 'Yes. Multispeciality care spans orthodontics, endodontics, prosthodontics, periodontics, and oral surgery alongside general and pediatric consultations. Please contact reception for visiting specialist timings.',
+			'q'     => 'How does the clinic sterilize dental instruments?',
+			'a'     => 'Reusable instruments go through ultrasonic cleaning, sealed indicator pouches, and Class-B autoclave sterilization. Fresh single-use items are used for every patient, and surfaces are disinfected between visits.',
+		),
+		array(
+			'cat'   => 'Clinical Care & Hygiene',
+			'home'  => false,
+			'q'     => 'Are visiting dental specialists available?',
+			'a'     => 'Yes. Visiting specialists collaborate across orthodontics, endodontics, prosthodontics, periodontics, and oral surgery. Contact reception to check visiting days and consultation timings.',
+		),
+		array(
+			'cat'   => 'Location & Timings',
+			'home'  => false,
+			'q'     => 'Is AJ Dental easy to reach from Mudichur, Perungalathur, Selaiyur, and Chromepet?',
+			'a'     => 'Yes. Our clinic sits on Mudichur Road in West Tambaram, making it a straightforward drive or bus ride for families across Mudichur, Tambaram, Perungalathur, Selaiyur, and Chromepet.',
 		),
 		array(
 			'cat'   => 'Dental Tourism',
 			'home'  => false,
-			'q'     => 'How do international patients plan dental tourism visits in Chennai?',
-			'a'     => 'Overseas patients submit an enquiry or share X-rays remotely for preliminary review and virtual discussion prior to traveling. Our West Tambaram clinic sits approximately 15 to 20 minutes from Chennai International Airport (MAA).',
+			'q'     => 'How do international patients plan dental visits from overseas?',
+			'a'     => 'Overseas patients can send an enquiry and any existing X-rays for a preliminary review and virtual call before traveling. Our clinic is roughly 15 to 20 minutes from Chennai International Airport (MAA).',
 		),
 	);
 
@@ -372,27 +390,75 @@ function aj_get_faqs_data( $scope = 'all' ) {
 		return array(
 			array(
 				'cat' => 'Pediatric Dentistry',
-				'q'   => "When should my child first visit Riya's Pedo Care?",
-				'a'   => 'An initial check-up around age 1 or within 6 months of the first baby tooth erupting is recommended so children build comfort with positive preventive visits early.',
+				'q'   => 'When should a child first visit a dentist?',
+				'a'   => 'Around age 1 or within 6 months after the first baby tooth appears. Early visits help kids get comfortable before any pain or cavity develops.',
 			),
 			array(
 				'cat' => 'Pediatric Dentistry',
-				'q'   => 'Are primary milk teeth important if they shed later?',
-				'a'   => 'Yes. Healthy milk teeth support comfortable chewing, clear speech development, and hold natural arch space guiding permanent adult teeth into proper alignment.',
+				'q'   => 'Are baby (milk) teeth important even though they fall out?',
+				'a'   => 'Yes. Healthy milk teeth help children chew well, speak clearly, and hold space so permanent adult teeth grow in properly.',
 			),
 			array(
 				'cat' => 'Pediatric Dentistry',
-				'q'   => 'How does the Tell-Show-Do approach help anxious children?',
-				'a'   => 'We introduce dental mirrors and gentle air/water using friendly non-threatening words, demonstrate softly on a fingertip first, and move at a calm pace only once your child feels relaxed.',
+				'q'   => 'How does the Tell-Show-Do method help nervous children?',
+				'a'   => 'We explain tools in friendly words, gently show how air or water feels on a finger first, and start only when your child feels calm.',
 			),
 			array(
 				'cat' => 'Pediatric Dentistry',
-				'q'   => 'What oral habit guidance and preventive options are offered?',
-				'a'   => 'Services include pit and fissure sealants, topical fluoride remineralization, tooth-colored fillings, milk-tooth crowns, and supportive guidance for thumb-sucking or tongue-thrusting habits.',
+				'q'   => 'What helps prevent cavities in children?',
+				'a'   => 'Twice-daily brushing with the right amount of fluoride toothpaste, fewer sticky snacks, regular check-ups, pit and fissure sealants, and gentle fluoride applications when advised.',
 			),
 		);
 	}
 	return $all;
+}
+
+/**
+ * Plain-English treatment-specific Q&A entries grounded in patient search research.
+ */
+function aj_get_treatment_extra_qna( $slug ) {
+	$map = array(
+		'dental-implants' => array(
+			array( 'q' => 'What are dental implants?', 'a' => 'A dental implant is a small titanium post placed gently into the jawbone to act like a natural tooth root. Once it heals, it holds a custom crown, bridge, or denture securely.' ),
+			array( 'q' => 'Can a dental implant replace a single missing tooth?', 'a' => 'Yes. An implant replaces one missing tooth without trimming the healthy teeth beside the gap. A dentist checks bone health and X-rays first to confirm suitability.' ),
+		),
+		'aligners-braces' => array(
+			array( 'q' => 'Are braces or clear aligners better?', 'a' => 'Neither is better for everyone. Fixed braces work well for complex bite corrections because they stay on all day. Clear aligners are nearly invisible and removable, best for mild-to-moderate crowding when worn 20 to 22 hours daily.' ),
+			array( 'q' => 'Can adults get braces or clear aligners in Tambaram?', 'a' => 'Yes. Teeth can be straightened comfortably at many adult ages once gums and bone are healthy. An orthodontic check helps choose the right option.' ),
+		),
+		'root-canal-treatment' => array(
+			array( 'q' => 'When should I get a root canal?', 'a' => 'A root canal is usually advised when deep decay, a crack, or an injury reaches the nerve inside the tooth. Common signs include lingering pain with hot or cold food, pain when biting, gum swelling, or toothache at night.' ),
+			array( 'q' => 'How long does a root canal treatment take?', 'a' => 'A routine visit typically lasts 60 to 90 minutes. Some teeth finish in one sitting, while others with active infection need two visits. A protective crown usually takes a separate visit.' ),
+		),
+		'crowns-bridges' => array(
+			array( 'q' => 'Why do I need a crown after a root canal?', 'a' => 'A tooth can become weaker after deep decay and a root canal. A custom crown covers and protects the tooth so you can chew safely without cracking it.' ),
+			array( 'q' => 'What is the difference between a crown and a bridge?', 'a' => 'A crown covers one damaged tooth. A bridge fills the gap of one or more missing teeth by anchoring onto neighboring teeth.' ),
+		),
+		'cosmetic-dentistry' => array(
+			array( 'q' => 'Why do teeth feel sensitive to cold or sweet foods?', 'a' => 'Sensitivity can happen when enamel wears down, a cavity forms, a filling loosens, or gums pull back slightly. A simple check helps find the exact cause.' ),
+			array( 'q' => 'Is professional teeth whitening safe?', 'a' => 'When performed under a dentist’s supervision on healthy teeth and gums, whitening gently lifts surface and deep stains without drilling enamel. Temporary mild sensitivity can occur for a day or two.' ),
+		),
+		'gum-care' => array(
+			array( 'q' => 'Why do my gums bleed when I brush?', 'a' => 'Bleeding gums are commonly an early sign of plaque and tartar buildup causing gum irritation (gingivitis). Gentle brushing, daily flossing, and professional cleaning help gums recover.' ),
+			array( 'q' => 'Can a loose adult tooth be treated?', 'a' => 'It depends on how much supporting bone remains. Early evaluation lets a dentist clean deep infection, stabilize gums where possible, or discuss replacement choices if needed.' ),
+		),
+		'oral-surgery' => array(
+			array( 'q' => 'Why does my wisdom tooth hurt or swell?', 'a' => 'Wisdom teeth often lack space to grow straight. Partially covered gums can trap food and bacteria, causing pain, swelling, or soreness when chewing.' ),
+			array( 'q' => 'Do all wisdom teeth need to be removed?', 'a' => 'No. Healthy wisdom teeth that grow straight and are easy to clean can often stay. Removal is usually advised if they cause repeated pain, infection, decay, or crowd neighboring teeth.' ),
+		),
+		'dental-trauma' => array(
+			array( 'q' => 'What should I do if I chip or break a tooth?', 'a' => 'Rinse your mouth gently with warm water, keep any broken piece clean, use a cold pack on the outside of your cheek for swelling, and call the clinic promptly for an exam.' ),
+			array( 'q' => 'When is a dental injury urgent?', 'a' => 'A knocked-out tooth, deep break causing pain, uncontrolled bleeding, or spreading jaw/facial swelling needs prompt attention. Seek emergency hospital care for breathing or swallowing difficulty.' ),
+		),
+		'dentures' => array(
+			array( 'q' => 'What types of dentures are available for missing teeth?', 'a' => 'Options include complete dentures (for a full arch), partial acrylic or cast-metal dentures, and lightweight flexible dentures. Your dentist helps match comfort, fit, and budget.' ),
+		),
+		'scaling-polishing' => array(
+			array( 'q' => 'How often should I get my teeth cleaned?', 'a' => 'Many adults do well with a dental check-up and professional cleaning every 6 months. People prone to tartar buildup or bleeding gums may benefit from closer recall intervals.' ),
+			array( 'q' => 'Does scaling damage enamel or create gaps?', 'a' => 'No. Ultrasonic scaling removes hardened tartar and surface stains without scraping away healthy enamel. Spaces you may notice afterward are where swollen gums and tartar previously sat.' ),
+		),
+	);
+	return isset( $map[ $slug ] ) ? $map[ $slug ] : array();
 }
 
 /**

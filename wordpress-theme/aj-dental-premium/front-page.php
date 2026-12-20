@@ -63,10 +63,10 @@ $cfg = aj_clinic_config();
 	<div class="container">
 		<div class="split-feature">
 			<div data-reveal>
-				<span class="eyebrow"><?php esc_html_e( 'The AJ Dental Philosophy', 'aj-dental-premium' ); ?></span>
-				<h2><?php esc_html_e( 'Where Modern Dentistry Meets Compassionate Care', 'aj-dental-premium' ); ?></h2>
+				<span class="eyebrow"><?php esc_html_e( 'Simple Answers About Our Clinic', 'aj-dental-premium' ); ?></span>
+				<h2><?php esc_html_e( 'Where Can I Find a Dental Clinic in West Tambaram?', 'aj-dental-premium' ); ?></h2>
 				<p class="section-lead">
-					<?php esc_html_e( 'Our clinic is built on a patient-first foundation: thorough clinical assessments, transparent treatment discussions, modern diagnostic technology, and an unhurried environment designed to put nervous patients and families at ease.', 'aj-dental-premium' ); ?>
+					<?php esc_html_e( 'AJ Multispeciality Dental Clinic is located on Mudichur Road in West Tambaram, Chennai. We provide gentle dental care for children, adults, and seniors—from routine cleanings and root canals to implants, braces, and aligners. Contact us to ask about an appointment.', 'aj-dental-premium' ); ?>
 				</p>
 				<div class="clinical-thread" style="margin-top:1.8rem;">
 					<div class="clinical-thread__node">
@@ -102,22 +102,35 @@ $cfg = aj_clinic_config();
 
 <?php if ( aj_mod( 'aj_show_treatments', true ) ) : ?>
 <?php
-$terms = get_terms( array( 'taxonomy' => 'aj_treatment_category', 'hide_empty' => true ) );
 $treatments = get_posts( array( 'post_type' => 'aj_treatment', 'post_status' => 'publish', 'posts_per_page' => 9, 'orderby' => 'menu_order', 'order' => 'ASC' ) );
+// Build filter tabs strictly from the 9 homepage cards and omit empty International / Preventive tabs.
+$excluded_home_cats = array( 'international', 'preventive' );
+$home_terms         = array();
+foreach ( $treatments as $tr_item ) {
+	$tr_terms = wp_get_post_terms( $tr_item->ID, 'aj_treatment_category' );
+	if ( ! is_wp_error( $tr_terms ) ) {
+		foreach ( $tr_terms as $tr_term ) {
+			if ( ! in_array( $tr_term->slug, $excluded_home_cats, true ) ) {
+				$home_terms[ $tr_term->slug ] = $tr_term;
+			}
+		}
+	}
+}
+ksort( $home_terms );
 ?>
 <section class="section section--alabaster">
 	<div class="container">
 		<div class="section-header" data-reveal>
 			<span class="eyebrow"><?php esc_html_e( 'Multispeciality Expertise', 'aj-dental-premium' ); ?></span>
 			<h2><?php esc_html_e( 'Tailored Dental Treatments in Tambaram', 'aj-dental-premium' ); ?></h2>
-			<p class="section-lead"><?php esc_html_e( 'Explore preventive, restorative, cosmetic, orthodontic, surgical, and pediatric care delivered with gentle technique.', 'aj-dental-premium' ); ?></p>
+			<p class="section-lead"><?php esc_html_e( 'Looking for a specific treatment? Choose a category below or open any guide to read plain-English answers about what it involves.', 'aj-dental-premium' ); ?></p>
 		</div>
 
 		<div class="filter-bar" data-filter-group="#aj-home-treatments .treatment-card" role="tablist">
 			<button type="button" role="tab" aria-selected="true" class="filter-pill filter-pill--active" data-filter-value="all"><?php esc_html_e( 'All Treatments', 'aj-dental-premium' ); ?></button>
-			<?php if ( ! is_wp_error( $terms ) ) : foreach ( $terms as $term ) : ?>
+			<?php foreach ( $home_terms as $term ) : ?>
 				<button type="button" role="tab" aria-selected="false" class="filter-pill" data-filter-value="<?php echo esc_attr( $term->slug ); ?>"><?php echo esc_html( $term->name ); ?></button>
-			<?php endforeach; endif; ?>
+			<?php endforeach; ?>
 		</div>
 
 		<div id="aj-home-treatments" class="grid-3">

@@ -251,7 +251,7 @@ function aj_dental_render_seo_head() {
 			'postalCode'      => '600045',
 			'addressCountry'  => 'IN',
 		),
-		'areaServed'      => array( 'West Tambaram', 'Tambaram', 'Mudichur', 'Chromepet', 'Chennai' ),
+		'areaServed'      => array( 'West Tambaram', 'Tambaram', 'Mudichur', 'Perungalathur', 'Selaiyur', 'Chromepet', 'Chennai' ),
 		'medicalSpecialty' => array( 'Dentistry', 'PediatricDentistry', 'Endodontics', 'Orthodontics', 'Periodontics', 'Prosthodontics' ),
 		'openingHoursSpecification' => array(
 			array(
@@ -363,11 +363,19 @@ function aj_dental_render_seo_head() {
 			),
 		);
 	} elseif ( is_singular( 'aj_treatment' ) ) {
+		$seen_q   = array();
 		$raw_faqs = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( get_the_ID(), '_aj_tr_faqs', true ) ) ) );
 		foreach ( $raw_faqs as $fline ) {
 			$fp = explode( '|', $fline, 2 );
 			if ( ! empty( $fp[0] ) && ! empty( $fp[1] ) ) {
-				$faq_items[] = array( 'q' => trim( $fp[0] ), 'a' => trim( $fp[1] ) );
+				$q_clean = trim( $fp[0] );
+				$seen_q[ strtolower( $q_clean ) ] = true;
+				$faq_items[] = array( 'q' => $q_clean, 'a' => trim( $fp[1] ) );
+			}
+		}
+		foreach ( aj_get_treatment_extra_qna( get_post_field( 'post_name', get_the_ID() ) ) as $extra ) {
+			if ( ! isset( $seen_q[ strtolower( $extra['q'] ) ] ) ) {
+				$faq_items[] = $extra;
 			}
 		}
 	}

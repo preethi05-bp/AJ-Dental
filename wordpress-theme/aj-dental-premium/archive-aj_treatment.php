@@ -35,4 +35,27 @@ $posts = get_posts( array( 'post_type' => 'aj_treatment', 'post_status' => 'publ
 	</div>
 </section>
 
+<section class="section section--alabaster">
+	<div class="container">
+		<div class="section-header section-header--center" data-reveal>
+			<span class="eyebrow"><?php esc_html_e( 'Simple Guidance', 'aj-dental-premium' ); ?></span>
+			<h2><?php esc_html_e( 'Common Questions About Our Treatments', 'aj-dental-premium' ); ?></h2>
+		</div>
+		<div class="grid-3">
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">Which dental clinic in Tambaram offers multispeciality care?</h3>
+				<p class="editorial-card__text">AJ Multispeciality Dental Clinic on Mudichur Road brings general dentistry, implants, root canals, braces, aligners, gum care, oral surgery, dentures, and <a href="<?php echo esc_url( aj_get_page_url_by_slug( 'riyas-pedo-care', '/riyas-pedo-care/' ) ); ?>">children&apos;s dentistry</a> together in one place.</p>
+			</article>
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">How do I know which treatment I need?</h3>
+				<p class="editorial-card__text">Start with a simple check-up. Dr. Mercy Sakthivel examines your teeth and gums, takes digital X-rays only if needed, and explains your choices clearly before any treatment begins.</p>
+			</article>
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">How can I ask about treatment costs?</h3>
+				<p class="editorial-card__text">Costs vary based on your tooth condition and chosen materials. <a href="<?php echo esc_url( aj_get_page_url_by_slug( 'contact', '/contact/' ) ); ?>">Contact the clinic</a> or book a visit to get a clear estimate after your examination.</p>
+			</article>
+		</div>
+	</div>
+</section>
+
 <?php get_footer(); ?>

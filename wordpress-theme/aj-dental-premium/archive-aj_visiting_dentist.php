@@ -50,4 +50,23 @@ $docs  = get_posts(
 	</div>
 </section>
 
+<section class="section section--alabaster">
+	<div class="container">
+		<div class="grid-3">
+			<article class="editorial-card">
+				<h2 style="font-size:1.3rem;margin-bottom:0.5rem;">Are dental specialists available in West Tambaram?</h2>
+				<p class="editorial-card__text">Yes. Alongside Dr. Mercy Sakthivel, visiting specialists support care such as braces, root canals, gum surgery, crowns, and surgical extractions.</p>
+			</article>
+			<article class="editorial-card">
+				<h2 style="font-size:1.3rem;margin-bottom:0.5rem;">How do I check visiting days and timings?</h2>
+				<p class="editorial-card__text">Open any specialist profile above or call our reception desk to confirm the latest visiting schedule before coming in.</p>
+			</article>
+			<article class="editorial-card">
+				<h2 style="font-size:1.3rem;margin-bottom:0.5rem;">How do I book a specialist consultation?</h2>
+				<p class="editorial-card__text">Click the booking option on a profile or visit our <a href="<?php echo esc_url( aj_get_page_url_by_slug( 'contact', '/contact/' ) ); ?>">Contact page</a>. Reception will confirm the next available slot.</p>
+			</article>
+		</div>
+	</div>
+</section>
+
 <?php get_footer(); ?>

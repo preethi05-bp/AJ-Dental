@@ -225,4 +225,27 @@ $show_default_intro = ! $has_gutenberg || 'replace_intro' !== $about['gutenberg_
 </section>
 <?php endif; ?>
 
+<section class="section section--alabaster">
+	<div class="container">
+		<div class="section-header section-header--center" data-reveal>
+			<span class="eyebrow"><?php esc_html_e( 'Quick Answers', 'aj-dental-premium' ); ?></span>
+			<h2><?php esc_html_e( 'Questions Patients Often Ask About Our Clinic', 'aj-dental-premium' ); ?></h2>
+		</div>
+		<div class="grid-3">
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">Who leads AJ Multispeciality Dental Clinic?</h3>
+				<p class="editorial-card__text">The clinic is led by <?php echo esc_html( $cfg['director'] ); ?>, supported by experienced dental staff and visiting specialists for complex care.</p>
+			</article>
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">How are dental instruments kept clean and safe?</h3>
+				<p class="editorial-card__text">Instruments go through ultrasonic cleaning, pouch sealing, and Class-B autoclave sterilization. Fresh disposable items are used for every patient.</p>
+			</article>
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">Does the clinic treat both children and seniors?</h3>
+				<p class="editorial-card__text">Yes. Children visit <a href="<?php echo esc_url( aj_get_page_url_by_slug( 'riyas-pedo-care', '/riyas-pedo-care/' ) ); ?>">Riya&apos;s Pedo Care</a>, while adults and seniors can explore cleanings, fillings, root canals, implants, and dentures.</p>
+			</article>
+		</div>
+	</div>
+</section>
+
 <?php get_footer(); ?>

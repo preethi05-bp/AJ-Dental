@@ -13,7 +13,7 @@ $cfg = aj_clinic_config();
 			<div>
 				<span class="eyebrow eyebrow--light"><?php esc_html_e( 'AJ Multispeciality Pediatric Wing', 'aj-dental-premium' ); ?></span>
 				<h1 class="page-hero__title"><?php esc_html_e( 'Little Smiles Deserve Special Care', 'aj-dental-premium' ); ?></h1>
-				<p class="page-hero__lead"><?php esc_html_e( "Welcome to Riya's Pedo Care, our child-friendly dental sanctuary in West Tambaram devoted to making every child's dental visit comforting, positive, and fear-free.", 'aj-dental-premium' ); ?></p>
+				<p class="page-hero__lead"><?php esc_html_e( "Looking for a gentle children's dentist in West Tambaram? Riya's Pedo Care helps kids feel calm, safe, and happy during check-ups, cleanings, sealants, and cavity care.", 'aj-dental-premium' ); ?></p>
 				<div style="display:flex;flex-wrap:wrap;gap:0.85rem;margin-top:1.75rem;">
 					<button type="button" class="btn btn--primary" data-open-booking data-treatment="Riya's Pedo Care (Child Dentistry)">Book Child-Friendly Visit</button>
 					<a href="<?php echo esc_url( aj_whatsapp_url( "Hello AJ Dental, I would like to book a child visit at Riya's Pedo Care." ) ); ?>" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp">WhatsApp Reception</a>

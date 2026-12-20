@@ -124,21 +124,36 @@ while ( have_posts() ) :
 			</article>
 		</div>
 
-		<?php if ( ! empty( $faqs_raw ) ) : ?>
+		<?php
+		$tr_faqs = array();
+		$seen_q  = array();
+		foreach ( $faqs_raw as $fline ) {
+			$fp = explode( '|', $fline, 2 );
+			if ( ! empty( $fp[0] ) && isset( $fp[1] ) ) {
+				$q_clean = trim( $fp[0] );
+				$seen_q[ strtolower( $q_clean ) ] = true;
+				$tr_faqs[] = array( 'q' => $q_clean, 'a' => trim( $fp[1] ) );
+			}
+		}
+		foreach ( aj_get_treatment_extra_qna( $slug ) as $extra ) {
+			if ( ! isset( $seen_q[ strtolower( $extra['q'] ) ] ) ) {
+				$tr_faqs[] = $extra;
+			}
+		}
+		if ( ! empty( $tr_faqs ) ) :
+		?>
 			<div class="grid-2" style="align-items:start;margin-bottom:3.2rem;">
 				<div>
 					<span class="eyebrow">Patient Questions</span>
-					<h2 style="margin-bottom:1.2rem;"><?php the_title(); ?> FAQs</h2>
+					<h2 style="margin-bottom:1.2rem;"><?php the_title(); ?> — Questions &amp; Answers</h2>
 					<div class="faq-list">
-						<?php foreach ( $faqs_raw as $idx => $fline ) :
-							$fp = explode( '|', $fline, 2 );
-						?>
+						<?php foreach ( $tr_faqs as $idx => $fq ) : ?>
 							<div class="faq-item <?php echo 0 === $idx ? 'faq-item--open' : ''; ?>">
 								<button type="button" class="faq-trigger" aria-expanded="<?php echo 0 === $idx ? 'true' : 'false'; ?>">
-									<span><?php echo esc_html( trim( $fp[0] ) ); ?></span><span>− / +</span>
+									<span><?php echo esc_html( $fq['q'] ); ?></span><span>− / +</span>
 								</button>
 								<div class="faq-panel" <?php echo 0 !== $idx ? 'hidden' : ''; ?>>
-									<p><?php echo esc_html( isset( $fp[1] ) ? trim( $fp[1] ) : '' ); ?></p>
+									<p><?php echo esc_html( $fq['a'] ); ?></p>
 								</div>
 							</div>
 						<?php endforeach; ?>

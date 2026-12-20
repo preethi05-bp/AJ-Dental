@@ -93,4 +93,27 @@ $cfg = aj_clinic_config();
 	</div>
 </section>
 
+<section class="section section--alabaster">
+	<div class="container">
+		<div class="section-header section-header--center" data-reveal>
+			<span class="eyebrow"><?php esc_html_e( 'Getting Here', 'aj-dental-premium' ); ?></span>
+			<h2><?php esc_html_e( 'Local Directions & First-Visit Questions', 'aj-dental-premium' ); ?></h2>
+		</div>
+		<div class="grid-3">
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">How do I reach the clinic from Tambaram bus stand or station?</h3>
+				<p class="editorial-card__text">AJ Multispeciality Dental Clinic is on Mudichur Road in West Tambaram (#54, First Floor, above Indane – Pattammal Gas Agency), a short local bus or auto ride from Tambaram hub.</p>
+			</article>
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">Can patients from Mudichur, Perungalathur, Selaiyur, and Chromepet visit easily?</h3>
+				<p class="editorial-card__text">Yes. Our Mudichur Road location connects smoothly with families coming from Mudichur, Tambaram, Perungalathur, Selaiyur, and Chromepet.</p>
+			</article>
+			<article class="editorial-card" data-reveal>
+				<h3 style="font-size:1.25rem;margin-bottom:0.5rem;">What should I bring to my first dental appointment?</h3>
+				<p class="editorial-card__text">Bring any recent dental X-rays or notes, a list of current medicines, and details about allergies or health conditions so we can plan safe care.</p>
+			</article>
+		</div>
+	</div>
+</section>
+
 <?php get_footer(); ?>
