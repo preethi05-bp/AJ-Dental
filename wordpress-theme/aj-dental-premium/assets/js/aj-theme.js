@@ -30,6 +30,17 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
     });
   }
 
+  const clearRevealStyles = (el) => {
+    if (!el) return;
+    el.dataset.ajRevealed = '1';
+    delete el.dataset.ajRevealing;
+    el.style.opacity = '';
+    el.style.transform = '';
+    el.style.willChange = 'auto';
+  };
+
+  const revealTweens = new WeakMap();
+
   document.addEventListener('click', (e) => {
     const toggle = e.target.closest('[data-calm-toggle]');
     if (!toggle) return;
@@ -39,6 +50,15 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
       localStorage.setItem('aj_dental_calm_mode', String(calmMode));
     } catch (err) {}
     updateCalmButtons();
+    if (calmMode) {
+      document.querySelectorAll('[data-reveal]').forEach((el) => {
+        const entry = revealTweens.get(el);
+        if (entry?.scrollTrigger) entry.scrollTrigger.kill();
+        if (entry) entry.kill();
+        if (window.gsap) window.gsap.killTweensOf(el);
+        clearRevealStyles(el);
+      });
+    }
     if (toothScene) toothScene.setReducedMotion(calmMode);
   });
   updateCalmButtons();
@@ -201,24 +221,205 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
     updateUI(initialLayer);
   }
 
-  // 5. GSAP Scroll Reveals
-  if (!calmMode && window.gsap && window.ScrollTrigger) {
-    window.gsap.registerPlugin(window.ScrollTrigger);
-    window.gsap.utils.toArray('[data-reveal]').forEach((el, idx) => {
-      window.gsap.fromTo(
-        el,
-        { y: 26, opacity: 0 },
-        {
+  // 5. GSAP Scroll Reveals with Reliable Completion & Zero-Sticky-Opacity Safeguards
+  const revealNodes = Array.from(document.querySelectorAll('[data-reveal]'));
+  if (!calmMode && window.gsap && window.ScrollTrigger && revealNodes.length) {
+    try {
+      window.gsap.registerPlugin(window.ScrollTrigger);
+
+      const finishSafetyTimers = new WeakMap();
+
+      const clearSafetyTimer = (el) => {
+        const prev = finishSafetyTimers.get(el);
+        if (prev) {
+          clearTimeout(prev);
+          finishSafetyTimers.delete(el);
+        }
+      };
+
+      const scheduleSafetyCompletion = (el, delayMs = 1350) => {
+        clearSafetyTimer(el);
+        const timer = setTimeout(() => {
+          finishSafetyTimers.delete(el);
+          if (el.dataset.ajRevealed !== '1') {
+            const st = revealTweens.get(el);
+            if (st?.scrollTrigger) st.scrollTrigger.kill();
+            if (st) st.kill();
+            window.gsap.killTweensOf(el);
+            clearRevealStyles(el);
+          }
+        }, delayMs);
+        finishSafetyTimers.set(el, timer);
+      };
+
+      const forceReveal = (el, immediate = false) => {
+        if (!el || el.dataset.ajRevealed === '1') return;
+        if (!immediate && !calmMode && el.dataset.ajRevealing === '1') return;
+
+        const existingTween = revealTweens.get(el);
+        if (existingTween) {
+          if (existingTween.scrollTrigger) existingTween.scrollTrigger.kill();
+          existingTween.kill();
+          revealTweens.delete(el);
+        }
+
+        if (immediate || calmMode) {
+          clearSafetyTimer(el);
+          window.gsap.killTweensOf(el);
+          clearRevealStyles(el);
+          return;
+        }
+
+        el.dataset.ajRevealing = '1';
+        const fallbackTween = window.gsap.to(el, {
           y: 0,
           opacity: 1,
-          duration: 0.72,
-          delay: Math.min((idx % 4) * 0.06, 0.24),
+          duration: 0.48,
           ease: 'power3.out',
-          clearProps: 'transform,opacity',
-          scrollTrigger: { trigger: el, start: 'top 88%', once: true },
-        }
+          overwrite: 'auto',
+          clearProps: 'transform,opacity,willChange',
+          onComplete: () => clearRevealStyles(el),
+        });
+        revealTweens.set(el, fallbackTween);
+        scheduleSafetyCompletion(el, 900);
+      };
+
+      revealNodes.forEach((el, idx) => {
+        const delaySec = Math.min((idx % 4) * 0.06, 0.24);
+        const tween = window.gsap.fromTo(
+          el,
+          { y: 26, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.72,
+            delay: delaySec,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity,willChange',
+            onStart: () => {
+              el.dataset.ajRevealing = '1';
+              scheduleSafetyCompletion(el, 1200);
+            },
+            onComplete: () => {
+              clearRevealStyles(el);
+            },
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 90%',
+              once: true,
+            },
+          }
+        );
+        revealTweens.set(el, tween);
+      });
+
+      const checkViewportReveals = () => {
+        const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
+
+        revealNodes.forEach((el) => {
+          if (el.dataset.ajRevealed === '1') return;
+
+          const rect = el.getBoundingClientRect();
+          // Already scrolled above the viewport -> show immediately with zero delay
+          if (rect.bottom <= 0) {
+            forceReveal(el, true);
+            return;
+          }
+
+          // Visible in viewport or reached bottom of page -> ensure tween runs or recover if stalled
+          if (atBottom || rect.top < vh * 0.96) {
+            if (el.dataset.ajRevealing === '1') return;
+            const tween = revealTweens.get(el);
+            const active = !!(tween && (tween.isActive() || (tween.progress() > 0 && tween.progress() < 1)));
+            if (!active) {
+              forceReveal(el, atBottom);
+            }
+          }
+        });
+      };
+
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              const target = entry.target;
+              if (target.dataset.ajRevealed === '1') {
+                io.unobserve(target);
+                return;
+              }
+              if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) {
+                io.unobserve(target);
+                const passedAbove = entry.boundingClientRect.bottom <= 0;
+                if (passedAbove) {
+                  forceReveal(target, true);
+                } else {
+                  setTimeout(() => {
+                    if (target.dataset.ajRevealed !== '1' && target.dataset.ajRevealing !== '1') {
+                      const op = parseFloat(window.getComputedStyle(target).opacity);
+                      if (Number.isNaN(op) || op < 0.98) {
+                        forceReveal(target, false);
+                      } else {
+                        clearRevealStyles(target);
+                      }
+                    }
+                  }, 180);
+                }
+              }
+            });
+          },
+          { threshold: 0.01 }
+        );
+        revealNodes.forEach((el) => io.observe(el));
+      }
+
+      // Only refresh ScrollTrigger on layout-changing events (NOT on scroll!)
+      let refreshTimer = null;
+      const scheduleLayoutRefresh = () => {
+        if (refreshTimer) clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => {
+          if (window.ScrollTrigger) {
+            window.ScrollTrigger.refresh();
+          }
+          checkViewportReveals();
+        }, 80);
+      };
+
+      let scrollCheckRaf = null;
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (scrollCheckRaf) return;
+          scrollCheckRaf = window.requestAnimationFrame(() => {
+            scrollCheckRaf = null;
+            checkViewportReveals();
+          });
+        },
+        { passive: true }
       );
-    });
+
+      window.addEventListener('resize', scheduleLayoutRefresh, { passive: true });
+      window.addEventListener('load', scheduleLayoutRefresh, { once: true });
+
+      document.querySelectorAll('img').forEach((img) => {
+        if (!img.complete) {
+          img.addEventListener('load', scheduleLayoutRefresh, { once: true });
+          img.addEventListener('error', scheduleLayoutRefresh, { once: true });
+        }
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleLayoutRefresh).catch(() => {});
+      }
+
+      setTimeout(() => {
+        scheduleLayoutRefresh();
+      }, 120);
+    } catch (err) {
+      revealNodes.forEach(clearRevealStyles);
+    }
+  } else {
+    revealNodes.forEach(clearRevealStyles);
   }
 
   // 6. Filterable Grids (Treatments, Gallery, FAQs, Visiting Dentists)

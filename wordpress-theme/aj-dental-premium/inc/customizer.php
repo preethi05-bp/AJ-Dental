@@ -244,5 +244,147 @@ function aj_dental_customize_register( WP_Customize_Manager $wp_customize ) {
 		$wp_customize->add_setting( $id, array( 'default' => $cf[1], 'sanitize_callback' => $cf[3] ) );
 		$wp_customize->add_control( $id, array( 'label' => $cf[0], 'section' => 'aj_sec_contact', 'type' => $cf[2] ) );
 	}
+
+	// 5. About Us Page Sections & Content
+	$wp_customize->add_section(
+		'aj_sec_about',
+		array(
+			'title'       => __( '5. About Us Page', 'aj-dental-premium' ),
+			'description' => __( 'Customize the About Us introduction, leadership profile, vision, mission, 4 core values, sterilization protocols, section visibility, and CTAs. Leave Gutenberg editor blank or use it to append/replace intro content.', 'aj-dental-premium' ),
+			'panel'       => 'aj_dental_panel',
+		)
+	);
+
+	$about_toggles = array(
+		'aj_about_show_intro'         => array( 'Show Clinic Introduction Section', true ),
+		'aj_about_show_leadership'    => array( 'Show Managing Director Profile Section', true ),
+		'aj_about_show_values'        => array( 'Show Vision, Mission & Core Values Section', true ),
+		'aj_about_show_sterilization' => array( 'Show Sterilization Protocols Section', true ),
+	);
+	foreach ( $about_toggles as $id => $t ) {
+		$wp_customize->add_setting(
+			$id,
+			array(
+				'default'           => $t[1],
+				'sanitize_callback' => 'rest_sanitize_boolean',
+			)
+		);
+		$wp_customize->add_control(
+			$id,
+			array(
+				'label'   => $t[0],
+				'section' => 'aj_sec_about',
+				'type'    => 'checkbox',
+			)
+		);
+	}
+
+	$wp_customize->add_setting(
+		'aj_about_gutenberg_mode',
+		array(
+			'default'           => 'append',
+			'sanitize_callback' => 'sanitize_key',
+		)
+	);
+	$wp_customize->add_control(
+		'aj_about_gutenberg_mode',
+		array(
+			'label'   => __( 'Gutenberg Editor Content Behaviour', 'aj-dental-premium' ),
+			'section' => 'aj_sec_about',
+			'type'    => 'select',
+			'choices' => array(
+				'append'        => __( 'Keep Default Intro & Show Gutenberg Blocks Underneath', 'aj-dental-premium' ),
+				'replace_intro' => __( 'Use Gutenberg Content Instead of Default Intro Text', 'aj-dental-premium' ),
+			),
+		)
+	);
+
+	$wp_customize->add_setting(
+		'aj_about_director_photo',
+		array(
+			'default'           => AJ_THEME_URI . '/assets/images/clinic-dr-mercy-reception.webp',
+			'sanitize_callback' => 'esc_url_raw',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Image_Control(
+			$wp_customize,
+			'aj_about_director_photo',
+			array(
+				'label'   => __( 'About Page Director Photograph', 'aj-dental-premium' ),
+				'section' => 'aj_sec_about',
+			)
+		)
+	);
+
+	$wp_customize->add_setting(
+		'aj_about_operatory_photo',
+		array(
+			'default'           => AJ_THEME_URI . '/assets/images/clinic-operatory-green.webp',
+			'sanitize_callback' => 'esc_url_raw',
+		)
+	);
+	$wp_customize->add_control(
+		new WP_Customize_Image_Control(
+			$wp_customize,
+			'aj_about_operatory_photo',
+			array(
+				'label'   => __( 'About Page Operatory Photograph', 'aj-dental-premium' ),
+				'section' => 'aj_sec_about',
+			)
+		)
+	);
+
+	$about_fields = array(
+		'aj_about_hero_eyebrow'             => array( 'Page Banner Eyebrow', 'Dedicated to Ethical Healthcare', 'text', 'sanitize_text_field' ),
+		'aj_about_hero_title'               => array( 'Page Banner Heading', 'About AJ Multispeciality Dental Clinic', 'text', 'sanitize_text_field' ),
+		'aj_about_hero_lead'                => array( 'Page Banner Supporting Copy', 'Combining clinical precision with genuine human compassion to provide family-centered dental care in West Tambaram, Chennai.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_intro_eyebrow'            => array( 'Introduction Eyebrow', 'Our Clinical Approach', 'text', 'sanitize_text_field' ),
+		'aj_about_intro_heading'            => array( 'Introduction Heading', 'Redefining the Dental Experience in Tambaram', 'text', 'sanitize_text_field' ),
+		'aj_about_intro_lead'               => array( 'Introduction Lead Paragraph', 'AJ Multispeciality Dental Clinic was founded with a singular purpose: to deliver ethical, thorough dental treatments in a welcoming, stress-free setting where every patient is treated with warmth and respect.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_intro_body'               => array( 'Introduction History & Care Paragraph', 'From routine preventive check-ups to complex restorative and cosmetic care, our focus remains squarely on long-term oral health rather than quick, temporary fixes. Recognizing that dental visits can feel overwhelming for many individuals, our team prioritizes unhurried explanations, gentle chairside technique, and clear dialogue.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_intro_cta_primary_label'  => array( 'Intro Primary CTA Label', 'Schedule a Consultation', 'text', 'sanitize_text_field' ),
+		'aj_about_intro_cta_primary_url'    => array( 'Intro Primary CTA URL (blank opens Booking Modal)', '', 'url', 'esc_url_raw' ),
+		'aj_about_intro_cta_sec_label'      => array( 'Intro Secondary CTA Label', 'Explore Dental Treatments', 'text', 'sanitize_text_field' ),
+		'aj_about_intro_cta_sec_url'        => array( 'Intro Secondary CTA URL (blank links to Treatments)', '', 'url', 'esc_url_raw' ),
+		'aj_about_operatory_caption_title'  => array( 'Operatory Photo Caption Title', 'Patient-First Operatories', 'text', 'sanitize_text_field' ),
+		'aj_about_operatory_caption_sub'    => array( 'Operatory Photo Caption Subtitle', 'West Tambaram, Chennai • Mudichur Road', 'text', 'sanitize_text_field' ),
+		'aj_about_leader_eyebrow'           => array( 'Leadership Section Eyebrow', 'Managing Director', 'text', 'sanitize_text_field' ),
+		'aj_about_leader_bio_1'             => array( 'Leadership Biography — Paragraph 1', 'AJ Multispeciality Dental Clinic is led by Dr. Mercy Sakthivel, a dedicated dental surgeon respected for hands-on care, meticulous clinical standards, and deep ties to the Tambaram community.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_leader_bio_2'             => array( 'Leadership Biography — Paragraph 2', "Dr. Sakthivel believes exceptional dentistry begins with active listening. By taking time to understand each patient's symptoms, concerns, and goals, she creates tailored treatment roadmaps prioritizing natural tooth preservation, biological function, and harmonious aesthetics. Under her guidance, the clinic established Riya's Pedo Care for children and an international Dental Tourism Desk.", 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_leader_badges'            => array( 'Leadership Highlight Badges (comma-separated)', 'Active Listening, Tooth Preservation, Gentle Pediatric Care, Hospital Hygiene', 'text', 'sanitize_text_field' ),
+		'aj_about_values_eyebrow'           => array( 'Values Section Eyebrow', 'Rooted in Purpose', 'text', 'sanitize_text_field' ),
+		'aj_about_values_heading'           => array( 'Values Section Heading', 'Vision, Mission & Core Values', 'text', 'sanitize_text_field' ),
+		'aj_about_values_lead'              => array( 'Values Section Subtitle', 'Guiding principles behind every consultation, diagnosis, and clinical procedure at AJ Multispeciality Dental Clinic.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_vision_title'             => array( 'Vision Card Heading', 'Trusted Advancement in Tambaram', 'text', 'sanitize_text_field' ),
+		'aj_about_vision_text'              => array( 'Vision Statement', 'To become the most trusted and advanced dental clinic in Tambaram, known for delivering exceptional care, pioneering modern dentistry, and inspiring confident smiles through integrity, innovation, and community-focused service.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_mission_title'            => array( 'Mission Card Heading', 'Compassionate, Ethical Precision', 'text', 'sanitize_text_field' ),
+		'aj_about_mission_text'             => array( 'Mission Statement', 'To provide personalized, ethical, and high-quality dental care that prioritizes patient comfort, long-term health, and clinical excellence. By integrating modern dental technology with skilled hands and compassionate hearts, we aim to redefine the dental experience for families.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_value_1_title'            => array( 'Core Value 01 — Title', 'Compassion', 'text', 'sanitize_text_field' ),
+		'aj_about_value_1_desc'             => array( 'Core Value 01 — Description', 'Treating every patient with empathy, warmth, and gentle respect.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_value_2_title'            => array( 'Core Value 02 — Title', 'Integrity', 'text', 'sanitize_text_field' ),
+		'aj_about_value_2_desc'             => array( 'Core Value 02 — Description', 'Honest advice without unnecessary procedures.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_value_3_title'            => array( 'Core Value 03 — Title', 'Precision', 'text', 'sanitize_text_field' ),
+		'aj_about_value_3_desc'             => array( 'Core Value 03 — Description', 'High-standard dental engineering and clinical accuracy.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_value_4_title'            => array( 'Core Value 04 — Title', 'Excellence', 'text', 'sanitize_text_field' ),
+		'aj_about_value_4_desc'             => array( 'Core Value 04 — Description', 'Continuous learning and modern hygiene standards.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_steril_eyebrow'           => array( 'Sterilization Section Eyebrow', 'Zero Compromise Safety', 'text', 'sanitize_text_field' ),
+		'aj_about_steril_heading'           => array( 'Sterilization Section Heading', 'Hospital-Grade Infection Control & Autoclave Sterilization', 'text', 'sanitize_text_field' ),
+		'aj_about_steril_lead'              => array( 'Sterilization Section Subtitle', 'Every operatory and instrument follows a verifiable multi-step sterilization cycle between appointments.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_steril_1_title'           => array( 'Sterilization Card 1 — Title', 'Multi-Step Pressurized Autoclaving', 'text', 'sanitize_text_field' ),
+		'aj_about_steril_1_desc'            => array( 'Sterilization Card 1 — Description', 'All surgical and non-disposable instruments undergo ultrasonic pre-cleaning, sterilization pouch packaging with chemical indicators, and Class-B autoclave sterilization.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_steril_2_title'           => array( 'Sterilization Card 2 — Title', 'Disposables for Every Patient', 'text', 'sanitize_text_field' ),
+		'aj_about_steril_2_desc'            => array( 'Sterilization Card 2 — Description', 'Gloves, suction tips, patient drapes, glasses, and needles are single-use disposables opened directly in front of the patient and safely discarded.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_steril_3_title'           => array( 'Sterilization Card 3 — Title', 'Operatory Surface Disinfection', 'text', 'sanitize_text_field' ),
+		'aj_about_steril_3_desc'            => array( 'Sterilization Card 3 — Description', 'Dental chairs, unit surfaces, and overhead operatory lights are thoroughly disinfected with hospital-grade broad-spectrum surface antimicrobials between every appointment.', 'textarea', 'sanitize_textarea_field' ),
+		'aj_about_cta_gallery_label'        => array( 'Bottom Gallery CTA Label', 'Tour Our Clinic & Team', 'text', 'sanitize_text_field' ),
+		'aj_about_cta_gallery_url'          => array( 'Bottom Gallery CTA URL (blank links to Gallery)', '', 'url', 'esc_url_raw' ),
+		'aj_about_cta_dentists_label'       => array( 'Bottom Visiting Dentists CTA Label', 'Meet Visiting Specialists (Demo Directory)', 'text', 'sanitize_text_field' ),
+		'aj_about_cta_dentists_url'         => array( 'Bottom Visiting Dentists CTA URL (blank links to Directory)', '', 'url', 'esc_url_raw' ),
+	);
+	foreach ( $about_fields as $id => $af ) {
+		$wp_customize->add_setting( $id, array( 'default' => $af[1], 'sanitize_callback' => $af[3] ) );
+		$wp_customize->add_control( $id, array( 'label' => $af[0], 'section' => 'aj_sec_about', 'type' => $af[2] ) );
+	}
 }
 add_action( 'customize_register', 'aj_dental_customize_register' );

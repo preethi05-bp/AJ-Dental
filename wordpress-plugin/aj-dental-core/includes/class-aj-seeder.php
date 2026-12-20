@@ -9,8 +9,11 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 class AJ_Seeder {
 
+	const REPAIR_VERSION = '1.1.0';
+
 	public static function seed_defaults( $force = false ) {
 		if ( ! $force && get_option( 'aj_dental_seeded_v1' ) ) {
+			self::maybe_migrate();
 			return;
 		}
 
@@ -20,22 +23,62 @@ class AJ_Seeder {
 		self::seed_pages();
 
 		update_option( 'aj_dental_seeded_v1', '1' );
+		update_option( 'aj_dental_repair_version', self::REPAIR_VERSION, false );
 	}
 
-	private static function ensure_post_by_slug( $post_type, $slug, $data, $taxonomy = '', $term_name = '', $meta = array() ) {
-		$existing = get_page_by_path( $slug, OBJECT, $post_type );
+	/**
+	 * Safe, idempotent migration routine for already-active installations.
+	 */
+	public static function maybe_migrate( $force = false ) {
+		if ( wp_installing() ) {
+			return;
+		}
+		if ( ! $force && self::REPAIR_VERSION === get_option( 'aj_dental_repair_version' ) ) {
+			return;
+		}
+
+		self::repair_core_page_templates();
+		update_option( 'aj_dental_repair_version', self::REPAIR_VERSION, false );
+	}
+
+	private static function find_existing_post( $post_type, $slugs ) {
+		foreach ( (array) $slugs as $candidate ) {
+			$found = get_page_by_path( $candidate, OBJECT, $post_type );
+			if ( $found && 'trash' !== $found->post_status ) {
+				return $found;
+			}
+		}
+		return null;
+	}
+
+	private static function ensure_page_template_if_unset( $post_id, $template ) {
+		if ( ! $post_id || ! $template ) {
+			return;
+		}
+		$current = get_post_meta( $post_id, '_wp_page_template', true );
+		if ( empty( $current ) || 'default' === $current ) {
+			update_post_meta( $post_id, '_wp_page_template', $template );
+		}
+	}
+
+	private static function ensure_post_by_slug( $post_type, $slug, $data, $taxonomy = '', $term_name = '', $meta = array(), $alt_slugs = array() ) {
+		$candidates = array_values( array_unique( array_merge( array( $slug ), (array) $alt_slugs ) ) );
+		$existing   = self::find_existing_post( $post_type, $candidates );
+
 		if ( $existing ) {
-			if ( 'page' === $post_type && 'publish' !== $existing->post_status ) {
-				wp_update_post(
-					array(
-						'ID'           => $existing->ID,
-						'post_status'  => 'publish',
-						'post_title'   => $data['post_title'],
-						'post_content' => $data['post_content'],
-					)
-				);
+			if ( 'page' === $post_type ) {
+				if ( 'publish' !== $existing->post_status && ! trim( (string) $existing->post_title ) ) {
+					wp_update_post(
+						array(
+							'ID'         => $existing->ID,
+							'post_title' => $data['post_title'],
+						)
+					);
+				}
 				foreach ( $meta as $k => $v ) {
-					update_post_meta( $existing->ID, $k, $v );
+					if ( '_wp_page_template' === $k ) {
+						self::ensure_page_template_if_unset( $existing->ID, $v );
+					}
 				}
 			}
 			return $existing->ID;
@@ -437,20 +480,58 @@ class AJ_Seeder {
 		}
 	}
 
-	private static function seed_pages() {
-		$pages = array(
-			array( 'home', 'Home', '', '' ),
-			array( 'about', 'About Us', 'templates/page-about.php', '' ),
-			array( 'riyas-pedo-care', "Riya's Pedo Care", 'templates/page-pedocare.php', '' ),
-			array( 'dental-tourism', 'Dental Tourism', 'templates/page-dental-tourism.php', '' ),
-			array( 'gallery', 'Gallery & Clinical Results', 'templates/page-gallery.php', '' ),
-			array( 'contact', 'Contact Us', 'templates/page-contact.php', '' ),
-			array( 'faq', 'Frequently Asked Questions', 'templates/page-faq.php', '' ),
-			array( 'privacy-policy', 'Privacy Policy', 'templates/page-legal.php', '' ),
-			array( 'terms-of-service', 'Terms of Service & Medical Disclaimer', 'templates/page-legal.php', '' ),
-			array( 'sitemap', 'Sitemap', 'templates/page-sitemap.php', '' ),
+	private static function core_pages_definition() {
+		return array(
+			array( 'home', 'Home', '', '', array() ),
+			array( 'about', 'About Us', 'templates/page-about.php', '', array( 'about-us' ) ),
+			array( 'riyas-pedo-care', "Riya's Pedo Care", 'templates/page-pedocare.php', '', array() ),
+			array( 'dental-tourism', 'Dental Tourism', 'templates/page-dental-tourism.php', '', array() ),
+			array( 'gallery', 'Gallery & Clinical Results', 'templates/page-gallery.php', '', array() ),
+			array( 'contact', 'Contact Us', 'templates/page-contact.php', '', array() ),
+			array( 'faq', 'Frequently Asked Questions', 'templates/page-faq.php', '', array() ),
+			array( 'privacy-policy', 'Privacy Policy', 'templates/page-legal.php', '', array() ),
+			array( 'terms-of-service', 'Terms of Service & Medical Disclaimer', 'templates/page-legal.php', '', array() ),
+			array( 'sitemap', 'Sitemap', 'templates/page-sitemap.php', '', array() ),
 		);
+	}
 
+	private static function repair_core_page_templates() {
+		foreach ( self::core_pages_definition() as $p ) {
+			$slug      = $p[0];
+			$template  = $p[2];
+			$alt_slugs = $p[4];
+			$slugs     = array_values( array_unique( array_merge( array( $slug ), $alt_slugs ) ) );
+			$matched   = 0;
+
+			foreach ( $slugs as $candidate ) {
+				$page = get_page_by_path( $candidate, OBJECT, 'page' );
+				if ( $page && 'trash' !== $page->post_status ) {
+					$matched++;
+					if ( $template ) {
+						self::ensure_page_template_if_unset( $page->ID, $template );
+					}
+				}
+			}
+
+			if ( 0 === $matched && get_option( 'aj_dental_seeded_v1' ) ) {
+				self::ensure_post_by_slug(
+					'page',
+					$slug,
+					array(
+						'post_title'   => $p[1],
+						'post_content' => $p[3],
+					),
+					'',
+					'',
+					$template ? array( '_wp_page_template' => $template ) : array(),
+					$alt_slugs
+				);
+			}
+		}
+	}
+
+	private static function seed_pages() {
+		$pages   = self::core_pages_definition();
 		$home_id = 0;
 		foreach ( $pages as $p ) {
 			$pid = self::ensure_post_by_slug(
@@ -462,7 +543,8 @@ class AJ_Seeder {
 				),
 				'',
 				'',
-				$p[2] ? array( '_wp_page_template' => $p[2] ) : array()
+				$p[2] ? array( '_wp_page_template' => $p[2] ) : array(),
+				$p[4]
 			);
 			if ( 'home' === $p[0] ) {
 				$home_id = $pid;

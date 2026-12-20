@@ -35,6 +35,7 @@ function aj_dental_core_init() {
 	AJ_Admin_Columns::init();
 	AJ_Enquiries_API::init();
 	AJ_Blocks::init();
+	AJ_Seeder::maybe_migrate();
 }
 add_action( 'init', 'aj_dental_core_init', 0 );
 

@@ -59,11 +59,194 @@ function aj_asset_image_or_thumb( $post_id, $meta_key, $fallback_file ) {
 }
 
 function aj_get_page_url_by_slug( $slug, $fallback = '/' ) {
-	$page = get_page_by_path( $slug );
-	if ( $page ) {
-		return get_permalink( $page );
+	$candidates = is_array( $slug ) ? $slug : array( $slug );
+	if ( in_array( 'about', $candidates, true ) && ! in_array( 'about-us', $candidates, true ) ) {
+		$candidates[] = 'about-us';
 	}
+
+	foreach ( $candidates as $candidate ) {
+		$page = get_page_by_path( $candidate );
+		if ( $page && 'publish' === $page->post_status ) {
+			return get_permalink( $page );
+		}
+	}
+
+	if ( in_array( 'about', $candidates, true ) ) {
+		$assigned = get_pages(
+			array(
+				'meta_key'    => '_wp_page_template',
+				'meta_value'  => 'templates/page-about.php',
+				'post_status' => 'publish',
+				'number'      => 1,
+			)
+		);
+		if ( ! empty( $assigned ) ) {
+			return get_permalink( $assigned[0] );
+		}
+	}
+
 	return home_url( $fallback );
+}
+
+/**
+ * Determine whether current request displays the About Us page regardless of slug or template assignment.
+ */
+function aj_is_about_page() {
+	return is_page( array( 'about', 'about-us' ) ) || is_page_template( 'templates/page-about.php' );
+}
+
+/**
+ * Redirect /about-us/ -> /about/ (or /about/ -> /about-us/) only on 404 when the alternate slug exists,
+ * guaranteeing both URLs render the complete About Us page without creating duplicate DB pages.
+ */
+function aj_about_slug_redirect() {
+	if ( ! is_404() || is_admin() ) {
+		return;
+	}
+	global $wp;
+	$request_path = isset( $wp->request ) ? trim( (string) $wp->request, '/' ) : '';
+	if ( 'about-us' === $request_path ) {
+		$target = get_page_by_path( 'about' );
+		if ( $target && 'publish' === $target->post_status ) {
+			wp_safe_redirect( get_permalink( $target ), 301 );
+			exit;
+		}
+	} elseif ( 'about' === $request_path ) {
+		$target = get_page_by_path( 'about-us' );
+		if ( $target && 'publish' === $target->post_status ) {
+			wp_safe_redirect( get_permalink( $target ), 301 );
+			exit;
+		}
+	}
+}
+add_action( 'template_redirect', 'aj_about_slug_redirect' );
+
+/**
+ * Resolve configurable About Us settings with verified defaults matching React AboutPage.jsx.
+ */
+function aj_about_config() {
+	$cfg       = aj_clinic_config();
+	$mods      = (array) get_theme_mods();
+	$reception = AJ_THEME_URI . '/assets/images/clinic-dr-mercy-reception.webp';
+	$portrait  = AJ_THEME_URI . '/assets/images/clinic-dr-mercy-portrait.webp';
+
+	if ( array_key_exists( 'aj_about_director_photo', $mods ) && ! empty( $mods['aj_about_director_photo'] ) ) {
+		$director_photo = $mods['aj_about_director_photo'];
+	} elseif ( array_key_exists( 'aj_director_photo', $mods ) && ! empty( $mods['aj_director_photo'] ) && $mods['aj_director_photo'] !== $portrait ) {
+		$director_photo = $mods['aj_director_photo'];
+	} else {
+		$director_photo = $reception;
+	}
+
+	$raw_badges = aj_mod( 'aj_about_leader_badges', 'Active Listening, Tooth Preservation, Gentle Pediatric Care, Hospital Hygiene' );
+	$badges     = array_values( array_filter( array_map( 'trim', preg_split( '/[\r\n,|]+/', (string) $raw_badges ) ) ) );
+
+	$default_bio_1 = 'AJ Multispeciality Dental Clinic is led by ' . $cfg['director'] . ', a dedicated dental surgeon respected for hands-on care, meticulous clinical standards, and deep ties to the Tambaram community.';
+	$default_bio_2 = "Dr. Sakthivel believes exceptional dentistry begins with active listening. By taking time to understand each patient's symptoms, concerns, and goals, she creates tailored treatment roadmaps prioritizing natural tooth preservation, biological function, and harmonious aesthetics. Under her guidance, the clinic established Riya's Pedo Care for children and an international Dental Tourism Desk.";
+
+	$treatments_url = get_post_type_archive_link( 'aj_treatment' ) ?: home_url( '/treatments/' );
+	$gallery_url    = aj_get_page_url_by_slug( 'gallery', '/gallery/' );
+	$dentists_url   = get_post_type_archive_link( 'aj_visiting_dentist' ) ?: home_url( '/visiting-dentists/' );
+
+	return array(
+		'show_intro'              => (bool) aj_mod( 'aj_about_show_intro', true ),
+		'show_leadership'         => (bool) aj_mod( 'aj_about_show_leadership', true ),
+		'show_values'             => (bool) aj_mod( 'aj_about_show_values', true ),
+		'show_sterilization'      => (bool) aj_mod( 'aj_about_show_sterilization', true ),
+		'gutenberg_mode'          => aj_mod( 'aj_about_gutenberg_mode', 'append' ),
+		'hero_eyebrow'            => aj_mod( 'aj_about_hero_eyebrow', 'Dedicated to Ethical Healthcare' ),
+		'hero_title'              => aj_mod( 'aj_about_hero_title', 'About AJ Multispeciality Dental Clinic' ),
+		'hero_lead'               => aj_mod( 'aj_about_hero_lead', 'Combining clinical precision with genuine human compassion to provide family-centered dental care in West Tambaram, Chennai.' ),
+		'intro_eyebrow'           => aj_mod( 'aj_about_intro_eyebrow', 'Our Clinical Approach' ),
+		'intro_heading'           => aj_mod( 'aj_about_intro_heading', 'Redefining the Dental Experience in Tambaram' ),
+		'intro_lead'              => aj_mod( 'aj_about_intro_lead', 'AJ Multispeciality Dental Clinic was founded with a singular purpose: to deliver ethical, thorough dental treatments in a welcoming, stress-free setting where every patient is treated with warmth and respect.' ),
+		'intro_body'              => aj_mod( 'aj_about_intro_body', 'From routine preventive check-ups to complex restorative and cosmetic care, our focus remains squarely on long-term oral health rather than quick, temporary fixes. Recognizing that dental visits can feel overwhelming for many individuals, our team prioritizes unhurried explanations, gentle chairside technique, and clear dialogue.' ),
+		'intro_cta_primary_label' => aj_mod( 'aj_about_intro_cta_primary_label', 'Schedule a Consultation' ),
+		'intro_cta_primary_url'   => aj_mod( 'aj_about_intro_cta_primary_url', '' ),
+		'intro_cta_sec_label'     => aj_mod( 'aj_about_intro_cta_sec_label', 'Explore Dental Treatments' ),
+		'intro_cta_sec_url'       => aj_mod( 'aj_about_intro_cta_sec_url', '' ) ?: $treatments_url,
+		'operatory_photo'         => aj_mod( 'aj_about_operatory_photo', AJ_THEME_URI . '/assets/images/clinic-operatory-green.webp' ),
+		'operatory_caption_title' => aj_mod( 'aj_about_operatory_caption_title', 'Patient-First Operatories' ),
+		'operatory_caption_sub'   => aj_mod( 'aj_about_operatory_caption_sub', 'West Tambaram, Chennai • Mudichur Road' ),
+		'leader_eyebrow'          => aj_mod( 'aj_about_leader_eyebrow', 'Managing Director' ),
+		'director_photo'          => $director_photo,
+		'leader_bio_1'            => aj_mod( 'aj_about_leader_bio_1', $default_bio_1 ),
+		'leader_bio_2'            => aj_mod( 'aj_about_leader_bio_2', $default_bio_2 ),
+		'leader_badges'           => $badges,
+		'values_eyebrow'          => aj_mod( 'aj_about_values_eyebrow', 'Rooted in Purpose' ),
+		'values_heading'          => aj_mod( 'aj_about_values_heading', 'Vision, Mission & Core Values' ),
+		'values_lead'             => aj_mod( 'aj_about_values_lead', 'Guiding principles behind every consultation, diagnosis, and clinical procedure at AJ Multispeciality Dental Clinic.' ),
+		'vision_eyebrow'          => aj_mod( 'aj_about_vision_eyebrow', 'Our Vision' ),
+		'vision_title'            => aj_mod( 'aj_about_vision_title', 'Trusted Advancement in Tambaram' ),
+		'vision_text'             => aj_mod( 'aj_about_vision_text', 'To become the most trusted and advanced dental clinic in Tambaram, known for delivering exceptional care, pioneering modern dentistry, and inspiring confident smiles through integrity, innovation, and community-focused service.' ),
+		'mission_eyebrow'         => aj_mod( 'aj_about_mission_eyebrow', 'Our Mission' ),
+		'mission_title'           => aj_mod( 'aj_about_mission_title', 'Compassionate, Ethical Precision' ),
+		'mission_text'            => aj_mod( 'aj_about_mission_text', 'To provide personalized, ethical, and high-quality dental care that prioritizes patient comfort, long-term health, and clinical excellence. By integrating modern dental technology with skilled hands and compassionate hearts, we aim to redefine the dental experience for families.' ),
+		'core_values'             => array(
+			array(
+				'num'   => '01',
+				'title' => aj_mod( 'aj_about_value_1_title', 'Compassion' ),
+				'desc'  => aj_mod( 'aj_about_value_1_desc', 'Treating every patient with empathy, warmth, and gentle respect.' ),
+			),
+			array(
+				'num'   => '02',
+				'title' => aj_mod( 'aj_about_value_2_title', 'Integrity' ),
+				'desc'  => aj_mod( 'aj_about_value_2_desc', 'Honest advice without unnecessary procedures.' ),
+			),
+			array(
+				'num'   => '03',
+				'title' => aj_mod( 'aj_about_value_3_title', 'Precision' ),
+				'desc'  => aj_mod( 'aj_about_value_3_desc', 'High-standard dental engineering and clinical accuracy.' ),
+			),
+			array(
+				'num'   => '04',
+				'title' => aj_mod( 'aj_about_value_4_title', 'Excellence' ),
+				'desc'  => aj_mod( 'aj_about_value_4_desc', 'Continuous learning and modern hygiene standards.' ),
+			),
+		),
+		'steril_eyebrow'          => aj_mod( 'aj_about_steril_eyebrow', 'Zero Compromise Safety' ),
+		'steril_heading'          => aj_mod( 'aj_about_steril_heading', 'Hospital-Grade Infection Control & Autoclave Sterilization' ),
+		'steril_lead'             => aj_mod( 'aj_about_steril_lead', 'Every operatory and instrument follows a verifiable multi-step sterilization cycle between appointments.' ),
+		'steril_cards'            => array(
+			array(
+				'title' => aj_mod( 'aj_about_steril_1_title', 'Multi-Step Pressurized Autoclaving' ),
+				'desc'  => aj_mod( 'aj_about_steril_1_desc', 'All surgical and non-disposable instruments undergo ultrasonic pre-cleaning, sterilization pouch packaging with chemical indicators, and Class-B autoclave sterilization.' ),
+			),
+			array(
+				'title' => aj_mod( 'aj_about_steril_2_title', 'Disposables for Every Patient' ),
+				'desc'  => aj_mod( 'aj_about_steril_2_desc', 'Gloves, suction tips, patient drapes, glasses, and needles are single-use disposables opened directly in front of the patient and safely discarded.' ),
+			),
+			array(
+				'title' => aj_mod( 'aj_about_steril_3_title', 'Operatory Surface Disinfection' ),
+				'desc'  => aj_mod( 'aj_about_steril_3_desc', 'Dental chairs, unit surfaces, and overhead operatory lights are thoroughly disinfected with hospital-grade broad-spectrum surface antimicrobials between every appointment.' ),
+			),
+		),
+		'cta_gallery_label'       => aj_mod( 'aj_about_cta_gallery_label', 'Tour Our Clinic & Team' ),
+		'cta_gallery_url'         => aj_mod( 'aj_about_cta_gallery_url', '' ) ?: $gallery_url,
+		'cta_dentists_label'      => aj_mod( 'aj_about_cta_dentists_label', 'Meet Visiting Specialists (Demo Directory)' ),
+		'cta_dentists_url'        => aj_mod( 'aj_about_cta_dentists_url', '' ) ?: $dentists_url,
+	);
+}
+
+/**
+ * Safely link Riya's Pedo Care and Dental Tourism Desk mentions inside escaped leader bio copy.
+ */
+function aj_format_about_leader_bio( $text ) {
+	$escaped     = esc_html( (string) $text );
+	$pedo_url    = esc_url( aj_get_page_url_by_slug( 'riyas-pedo-care', '/riyas-pedo-care/' ) );
+	$tourism_url = esc_url( aj_get_page_url_by_slug( 'dental-tourism', '/dental-tourism/' ) );
+
+	$pedo_link    = '<a href="' . $pedo_url . '" style="color:var(--aj-champagne-text);font-weight:600;">Riya&apos;s Pedo Care</a>';
+	$tourism_link = '<a href="' . $tourism_url . '" style="color:var(--aj-champagne-text);font-weight:600;">Dental Tourism Desk</a>';
+
+	$escaped = str_replace(
+		array( 'Riya&#039;s Pedo Care', 'Riya&apos;s Pedo Care', "Riya's Pedo Care", 'Riya’s Pedo Care' ),
+		$pedo_link,
+		$escaped
+	);
+	$escaped = str_replace( 'Dental Tourism Desk', $tourism_link, $escaped );
+
+	return $escaped;
 }
 
 /**

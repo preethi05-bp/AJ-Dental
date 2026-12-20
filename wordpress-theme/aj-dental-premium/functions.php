@@ -45,6 +45,13 @@ function aj_dental_theme_setup() {
 }
 add_action( 'after_setup_theme', 'aj_dental_theme_setup' );
 
+function aj_dental_on_switch_theme() {
+	if ( class_exists( 'AJ_Seeder' ) ) {
+		AJ_Seeder::maybe_migrate( true );
+	}
+}
+add_action( 'after_switch_theme', 'aj_dental_on_switch_theme' );
+
 function aj_dental_enqueue_assets() {
 	wp_enqueue_style( 'aj-fonts', AJ_THEME_URI . '/assets/css/fonts.css', array(), AJ_THEME_VERSION );
 	wp_enqueue_style( 'aj-tokens', AJ_THEME_URI . '/assets/css/design-tokens.css', array( 'aj-fonts' ), AJ_THEME_VERSION );

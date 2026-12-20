@@ -76,7 +76,7 @@ $current_url = home_url( add_query_arg( array(), $GLOBALS['wp']->request ?? '' )
 
 		<nav class="nav-desktop" aria-label="<?php esc_attr_e( 'Primary Navigation', 'aj-dental-premium' ); ?>">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="nav-link <?php echo is_front_page() ? 'nav-link--active' : ''; ?>">Home</a>
-			<a href="<?php echo esc_url( aj_get_page_url_by_slug( 'about', '/about/' ) ); ?>" class="nav-link <?php echo is_page( 'about' ) ? 'nav-link--active' : ''; ?>">About</a>
+			<a href="<?php echo esc_url( aj_get_page_url_by_slug( 'about', '/about/' ) ); ?>" class="nav-link <?php echo aj_is_about_page() ? 'nav-link--active' : ''; ?>">About</a>
 
 			<div class="nav-dropdown-wrap" data-nav-dropdown-wrap>
 				<button type="button" class="nav-link <?php echo ( is_post_type_archive( 'aj_treatment' ) || is_singular( 'aj_treatment' ) ) ? 'nav-link--active' : ''; ?>" aria-expanded="false" aria-haspopup="true">
@@ -129,7 +129,7 @@ $current_url = home_url( add_query_arg( array(), $GLOBALS['wp']->request ?? '' )
 	</div>
 	<nav class="mobile-drawer__links" aria-label="<?php esc_attr_e( 'Mobile Navigation Links', 'aj-dental-premium' ); ?>">
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="mobile-drawer__link"><span>Home</span><span>→</span></a>
-		<a href="<?php echo esc_url( aj_get_page_url_by_slug( 'about', '/about/' ) ); ?>" class="mobile-drawer__link"><span>About</span><span>→</span></a>
+		<a href="<?php echo esc_url( aj_get_page_url_by_slug( 'about', '/about/' ) ); ?>" class="mobile-drawer__link <?php echo aj_is_about_page() ? 'mobile-drawer__link--active' : ''; ?>"><span>About</span><span>→</span></a>
 		<a href="<?php echo esc_url( get_post_type_archive_link( 'aj_treatment' ) ); ?>" class="mobile-drawer__link"><span>Treatments</span><span>→</span></a>
 		<a href="<?php echo esc_url( get_post_type_archive_link( 'aj_visiting_dentist' ) ); ?>" class="mobile-drawer__link"><span>Visiting Dentists</span><span>→</span></a>
 		<a href="<?php echo esc_url( aj_get_page_url_by_slug( 'riyas-pedo-care', '/riyas-pedo-care/' ) ); ?>" class="mobile-drawer__link"><span>Riya&apos;s Pedo Care</span><span>→</span></a>

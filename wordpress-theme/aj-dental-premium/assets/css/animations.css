@@ -13,6 +13,7 @@
   [data-reveal] {
     opacity: 1 !important;
     transform: none !important;
+    will-change: auto !important;
   }
   .btn:hover,
   .editorial-card:hover,
@@ -30,6 +31,7 @@ html[data-calm-mode='true'] .aj-preloader {
 html[data-calm-mode='true'] [data-reveal] {
   opacity: 1 !important;
   transform: none !important;
+  will-change: auto !important;
 }
 
 html[data-calm-mode='true'] .btn:hover,
