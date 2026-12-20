@@ -11,28 +11,30 @@ $cfg = aj_clinic_config();
 		<div>
 			<div class="hero-location-pill">
 				<span class="hero-location-pill__dot" aria-hidden="true"></span>
-				<span><?php echo esc_html( aj_mod( 'aj_hero_location', 'West Tambaram, Chennai • Mudichur Road' ) ); ?></span>
+				<span><?php echo esc_html( aj_mod( 'aj_hero_location', 'Trusted Multispeciality Dental Care in West Tambaram' ) ); ?></span>
 			</div>
 
-			<div class="hero-clinic-kicker"><?php echo esc_html( aj_mod( 'aj_hero_kicker', $cfg['name'] ) ); ?></div>
+			<div class="hero-clinic-kicker"><?php echo esc_html( aj_mod( 'aj_hero_kicker', $cfg['name'] . ' • Mudichur Road' ) ); ?></div>
 
-			<h1 class="hero-headline"><?php echo esc_html( aj_mod( 'aj_hero_heading', 'Exceptional Dental Care. Confident Smiles. Healthier Lives.' ) ); ?></h1>
+			<h1 class="hero-headline"><?php echo esc_html( aj_mod( 'aj_hero_heading', 'Looking for the Best Dental Clinic in West Tambaram?' ) ); ?></h1>
 
 			<p class="hero-lead">
-				<?php echo esc_html( aj_mod( 'aj_hero_description', 'Personalized multispeciality dentistry led by ' . $cfg['director'] . '—uniting clinical precision, Class-B autoclave sterilization, and reassuring warmth for every generation.' ) ); ?>
+				<?php echo esc_html( aj_mod( 'aj_hero_description', "Discover comprehensive dental care at AJ Multispeciality Dental Clinic, West Tambaram. From dental implants and root canal treatments to braces, clear aligners, and children's dentistry at Riya's Pedo Care, explore attentive care in one convenient Mudichur Road location." ) ); ?>
 			</p>
 
 			<div class="hero-actions">
 				<button type="button" class="btn btn--primary" data-open-booking>
-					<?php echo esc_html( aj_mod( 'aj_hero_cta_primary', 'Book an Appointment' ) ); ?>
+					<?php echo esc_html( aj_mod( 'aj_hero_cta_primary', 'Book Your Appointment' ) ); ?>
 				</button>
 				<a href="<?php echo esc_url( get_post_type_archive_link( 'aj_treatment' ) ); ?>" class="btn btn--outline-dark">
-					<?php echo esc_html( aj_mod( 'aj_hero_cta_sec', 'Explore Treatments' ) ); ?> →
+					<?php echo esc_html( aj_mod( 'aj_hero_cta_sec', 'Explore Our Treatments' ) ); ?> →
 				</a>
 				<a href="<?php echo esc_url( aj_whatsapp_url() ); ?>" target="_blank" rel="noopener noreferrer" class="btn btn--whatsapp">
 					WhatsApp
 				</a>
 			</div>
+
+			<p class="hero-location-note" style="font-size:0.88rem;color:rgba(247,243,236,0.82);margin:-0.5rem 0 1.35rem;"><?php esc_html_e( 'Conveniently located on Mudichur Road, West Tambaram, Chennai - 600045.', 'aj-dental-premium' ); ?></p>
 
 			<div class="hero-trust-row">
 				<div class="hero-trust-item">
@@ -87,7 +89,7 @@ $cfg = aj_clinic_config();
 			</div>
 
 			<div class="framed-photo" data-reveal style="aspect-ratio:4/3;">
-				<img src="<?php echo esc_url( AJ_THEME_URI . '/assets/images/clinic-operatory-teal.webp' ); ?>" alt="AJ Multispeciality Dental Clinic operatory room in West Tambaram" width="635" height="437" loading="lazy" />
+				<?php echo aj_render_img( AJ_THEME_URI . '/assets/images/clinic-operatory-teal.webp', 'AJ Multispeciality Dental Clinic operatory room in West Tambaram', 635, 437, array( 'sizes' => '(max-width:768px) 92vw, 560px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<div class="framed-photo__caption">
 					<div class="framed-photo__caption-title"><?php esc_html_e( 'Clinical Precision & Hygiene', 'aj-dental-premium' ); ?></div>
 					<div class="framed-photo__caption-sub"><?php esc_html_e( 'Digital diagnostics, rotary endodontics & sanitized operatories', 'aj-dental-premium' ); ?></div>
@@ -166,7 +168,7 @@ $treatments = get_posts( array( 'post_type' => 'aj_treatment', 'post_status' => 
 	<div class="container">
 		<div class="split-feature">
 			<div class="framed-photo" data-reveal style="max-width:480px;margin-inline:auto;width:100%;">
-				<img src="<?php echo esc_url( $cfg['director_photo'] ); ?>" alt="<?php echo esc_attr( $cfg['director'] ); ?>" width="590" height="690" loading="lazy" />
+				<?php echo aj_render_img( $cfg['director_photo'], $cfg['director'] . ' — Managing Director at AJ Multispeciality Dental Clinic West Tambaram', 590, 690, array( 'sizes' => '(max-width:768px) 90vw, 480px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<div class="framed-photo__caption">
 					<div class="framed-photo__caption-title"><?php echo esc_html( $cfg['director'] ); ?></div>
 					<div class="framed-photo__caption-sub"><?php echo esc_html( $cfg['director_role'] ); ?></div>
@@ -192,7 +194,7 @@ $treatments = get_posts( array( 'post_type' => 'aj_treatment', 'post_status' => 
 	<div class="container">
 		<div class="split-feature split-feature--reverse">
 			<div class="framed-photo" data-reveal>
-				<img src="<?php echo esc_url( AJ_THEME_URI . '/assets/images/clinic-pedocare-session.webp' ); ?>" alt="Dr. Mercy Sakthivel and nurse examining a joyful child patient" width="1400" height="933" loading="lazy" />
+				<?php echo aj_render_img( AJ_THEME_URI . '/assets/images/clinic-pedocare-session.webp', 'Dr. Mercy Sakthivel and nurse examining a joyful child patient at Riya’s Pedo Care', 1400, 933, array( 'sizes' => '(max-width:768px) 92vw, 620px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<div class="framed-photo__caption">
 					<div class="framed-photo__caption-title"><?php esc_html_e( "Riya's Pedo Care Wing", 'aj-dental-premium' ); ?></div>
 					<div class="framed-photo__caption-sub"><?php esc_html_e( 'Warm, Tell-Show-Do dental visits designed for little smiles', 'aj-dental-premium' ); ?></div>
@@ -264,7 +266,7 @@ $gallery = get_posts( array( 'post_type' => 'aj_gallery_item', 'post_status' => 
 			?>
 				<button type="button" class="gallery-tile" data-lightbox-src="<?php echo esc_url( $img ); ?>" data-lightbox-alt="<?php echo esc_attr( $g->post_title ); ?>" data-lightbox-title="<?php echo esc_attr( $g->post_title ); ?>" data-lightbox-category="<?php echo esc_attr( $gcat ); ?>" data-lightbox-caption="<?php echo esc_attr( $cap ); ?>">
 					<div class="gallery-tile__img">
-						<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $g->post_title ); ?>" width="403" height="403" loading="lazy" />
+						<?php echo aj_render_img( $img, $g->post_title . ' — AJ Multispeciality Dental Clinic', 403, 403, array( 'sizes' => '(max-width:768px) 84vw, 403px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 					<div class="gallery-tile__body">
 						<div class="gallery-tile__cat"><?php echo esc_html( $gcat ); ?></div>
@@ -331,18 +333,12 @@ $gallery = get_posts( array( 'post_type' => 'aj_gallery_item', 'post_status' => 
 				<span class="eyebrow"><?php esc_html_e( 'Patient Clarity', 'aj-dental-premium' ); ?></span>
 				<h2><?php esc_html_e( 'Frequently Asked Questions', 'aj-dental-premium' ); ?></h2>
 				<div class="faq-list" style="margin-top:1.4rem;">
-					<div class="faq-item faq-item--open">
-						<button type="button" class="faq-trigger" aria-expanded="true"><span>How do I book an appointment at AJ Multispeciality Dental Clinic?</span><span>− / +</span></button>
-						<div class="faq-panel"><p>Submit an appointment request on this website, call <?php echo esc_html( $cfg['primary_phone'] ); ?> / <?php echo esc_html( $cfg['secondary_phone'] ); ?>, or message us on WhatsApp. Slots remain requests until clinic reception confirms your timing.</p></div>
+					<?php foreach ( aj_get_faqs_data( 'home' ) as $fidx => $fq ) : $is_open = ( 0 === $fidx ); ?>
+					<div class="faq-item<?php echo $is_open ? ' faq-item--open' : ''; ?>">
+						<button type="button" class="faq-trigger" aria-expanded="<?php echo $is_open ? 'true' : 'false'; ?>"><span><?php echo esc_html( $fq['q'] ); ?></span><span>− / +</span></button>
+						<div class="faq-panel"<?php echo $is_open ? '' : ' hidden'; ?>><p><?php echo esc_html( $fq['a'] ); ?></p></div>
 					</div>
-					<div class="faq-item">
-						<button type="button" class="faq-trigger" aria-expanded="false"><span>What happens during my first consultation?</span><span>− / +</span></button>
-						<div class="faq-panel" hidden><p><?php echo esc_html( $cfg['director'] ); ?> conducts an oral examination, reviews digital radiographs if needed, and explains clear treatment alternatives before beginning any care.</p></div>
-					</div>
-					<div class="faq-item">
-						<button type="button" class="faq-trigger" aria-expanded="false"><span>Are root canals and dental procedures painful?</span><span>− / +</span></button>
-						<div class="faq-panel" hidden><p>With modern local anesthesia and rotary systems, root canal therapy and fillings remain comfortable and gently paced.</p></div>
-					</div>
+					<?php endforeach; ?>
 				</div>
 				<div style="margin-top:1.35rem;">
 					<a href="<?php echo esc_url( aj_get_page_url_by_slug( 'faq', '/faq/' ) ); ?>" class="link-arrow"><?php esc_html_e( 'View All Clinic FAQs →', 'aj-dental-premium' ); ?></a>

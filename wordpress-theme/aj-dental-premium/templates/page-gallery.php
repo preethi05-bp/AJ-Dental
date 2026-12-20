@@ -20,6 +20,7 @@ $items = get_posts( array( 'post_type' => 'aj_gallery_item', 'post_status' => 'p
 
 <section class="section section--ivory">
 	<div class="container">
+		<h2 class="sr-only"><?php esc_html_e( 'Filterable Clinic & Clinical Case Gallery', 'aj-dental-premium' ); ?></h2>
 		<div class="filter-bar" data-filter-group="#aj-gallery-grid .gallery-tile" role="tablist">
 			<button type="button" role="tab" aria-selected="true" class="filter-pill filter-pill--active" data-filter-value="all"><?php esc_html_e( 'All', 'aj-dental-premium' ); ?></button>
 			<?php if ( ! is_wp_error( $cats ) ) : foreach ( $cats as $c ) : ?>
@@ -28,7 +29,7 @@ $items = get_posts( array( 'post_type' => 'aj_gallery_item', 'post_status' => 'p
 		</div>
 
 		<div id="aj-gallery-grid" class="grid-3">
-			<?php foreach ( $items as $item ) :
+			<?php foreach ( $items as $idx => $item ) :
 				$img     = aj_asset_image_or_thumb( $item->ID, '_aj_gallery_default_file', '' );
 				$caption = get_post_meta( $item->ID, '_aj_gallery_caption', true );
 				$terms   = wp_get_post_terms( $item->ID, 'aj_gallery_category' );
@@ -37,7 +38,7 @@ $items = get_posts( array( 'post_type' => 'aj_gallery_item', 'post_status' => 'p
 			?>
 				<button type="button" class="gallery-tile" data-categories="<?php echo esc_attr( $cat_s ); ?>" data-lightbox-src="<?php echo esc_url( $img ); ?>" data-lightbox-alt="<?php echo esc_attr( $item->post_title ); ?>" data-lightbox-title="<?php echo esc_attr( $item->post_title ); ?>" data-lightbox-category="<?php echo esc_attr( $cat_n ); ?>" data-lightbox-caption="<?php echo esc_attr( $caption ); ?>" data-reveal>
 					<div class="gallery-tile__img">
-						<img src="<?php echo esc_url( $img ); ?>" alt="<?php echo esc_attr( $item->post_title ); ?>" width="403" height="403" loading="lazy" />
+						<?php echo aj_render_img( $img, $item->post_title . ' — AJ Multispeciality Dental Clinic West Tambaram', 403, 403, array( 'eager' => ( 0 === $idx ), 'priority' => ( 0 === $idx ), 'sizes' => '(max-width:768px) 84vw, 403px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					</div>
 					<div class="gallery-tile__body">
 						<div class="gallery-tile__cat"><?php echo esc_html( $cat_n ); ?></div>

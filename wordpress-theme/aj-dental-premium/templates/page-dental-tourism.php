@@ -20,7 +20,7 @@ $cfg = aj_clinic_config();
 				</div>
 			</div>
 			<div class="framed-photo" style="aspect-ratio:16/10;">
-				<img src="<?php echo esc_url( AJ_THEME_URI . '/assets/images/clinic-dr-mercy-reception.webp' ); ?>" alt="Dr. Mercy Sakthivel at AJ Dental Clinic" width="1400" height="933" />
+				<?php echo aj_render_img( AJ_THEME_URI . '/assets/images/clinic-dr-mercy-reception.webp', 'Dr. Mercy Sakthivel at AJ Multispeciality Dental Clinic in West Tambaram', 1400, 933, array( 'eager' => true, 'priority' => true, 'sizes' => '(max-width:768px) 92vw, 560px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
 		</div>
 	</div>

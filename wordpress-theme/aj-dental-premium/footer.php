@@ -41,7 +41,7 @@ $modal_title = aj_mod( 'aj_modal_heading', 'Schedule Your Visit' );
 			</div>
 
 			<div>
-				<h3 class="footer-heading"><?php esc_html_e( 'Clinical Treatments', 'aj-dental-premium' ); ?></h3>
+				<h2 class="footer-heading"><?php esc_html_e( 'Clinical Treatments', 'aj-dental-premium' ); ?></h2>
 				<ul class="footer-links">
 					<?php foreach ( $treatments as $tr ) : ?>
 						<li><a href="<?php echo esc_url( get_permalink( $tr->ID ) ); ?>"><?php echo esc_html( $tr->post_title ); ?></a></li>
@@ -51,7 +51,7 @@ $modal_title = aj_mod( 'aj_modal_heading', 'Schedule Your Visit' );
 			</div>
 
 			<div>
-				<h3 class="footer-heading"><?php esc_html_e( 'Clinic Navigation', 'aj-dental-premium' ); ?></h3>
+				<h2 class="footer-heading"><?php esc_html_e( 'Clinic Navigation', 'aj-dental-premium' ); ?></h2>
 				<ul class="footer-links">
 					<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a></li>
 					<li><a href="<?php echo esc_url( aj_get_page_url_by_slug( 'about', '/about/' ) ); ?>">About <?php echo esc_html( $cfg['director'] ); ?></a></li>
@@ -65,7 +65,7 @@ $modal_title = aj_mod( 'aj_modal_heading', 'Schedule Your Visit' );
 			</div>
 
 			<div>
-				<h3 class="footer-heading"><?php esc_html_e( 'Clinic Location & Hours', 'aj-dental-premium' ); ?></h3>
+				<h2 class="footer-heading"><?php esc_html_e( 'Clinic Location & Hours', 'aj-dental-premium' ); ?></h2>
 				<ul class="footer-links" style="gap:0.85rem;">
 					<li><?php echo esc_html( $cfg['address'] ); ?></li>
 					<li>

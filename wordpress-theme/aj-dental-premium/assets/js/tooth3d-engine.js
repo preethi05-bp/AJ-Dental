@@ -1,10 +1,9 @@
 ﻿import * as THREE from '../vendor/three.module.min.js';
 
 /**
- * Procedural 3D Anatomical Molar Tooth Engine (Three.js)
- * Shared by both the React prototype and the WordPress theme.
- * Supports raycast selection, stepped cutaway anatomy, cursor parallax,
- * scroll-linked progress, drag-to-orbit, reduced-motion, and clean disposal.
+ * Procedural 3D Anatomical Molar Tooth Engine (Three.js — Optimized Demand-Driven Render)
+ * Shared interactive cutaway molar with raycast selection, stepped layers, cursor parallax,
+ * scroll-linked rotation, drag-to-orbit, viewport IntersectionObserver pausing, and auto-sleep.
  */
 
 export const ANATOMY_REGIONS = [
@@ -82,65 +81,45 @@ export function isWebGLAvailable() {
   }
 }
 
-/**
- * Evaluate anatomically sculpted molar crown surface point at angles (theta, phi).
- * y spans from ~ +0.96 (cusp tips) down to ~ -0.05 (CEJ collar).
- */
 function evalCrownPoint(theta, phi, scaleRadius = 1.0, scaleY = 1.0) {
-  // phi: 0 (occlusal center) -> PI (cervical base)
   const sinP = Math.sin(phi);
   const cosP = Math.cos(phi);
-
-  // Square-rounded molar footprint (4 lobes)
   const lobe = 1 + 0.085 * Math.cos(4 * (theta - Math.PI / 4)) + 0.03 * Math.cos(2 * theta);
-  // Cervical constriction as phi approaches PI
   const neckTaper = phi > Math.PI * 0.62 ? 1 - 0.24 * Math.pow((phi - Math.PI * 0.62) / (Math.PI * 0.38), 1.4) : 1.0;
-  // Slightly wider occlusal crown flare around mid-upper crown
   const flare = 0.88 + 0.16 * Math.sin(phi * 0.95);
 
-  const radial = 0.95 * lobe * neckTaper * flare * scaleRadius;
-  const x = radial * sinP * Math.cos(theta);
-  const z = radial * 0.86 * sinP * Math.sin(theta);
+  const rXZ = 0.84 * scaleRadius * lobe * neckTaper * flare * (0.28 + 0.72 * Math.sin(Math.min(Math.PI, phi * 0.92)));
+  const cuspRelief =
+    Math.exp(-phi * 1.9) *
+    (0.115 * Math.cos(4 * (theta - Math.PI / 4)) + 0.04 * Math.cos(2 * theta) - 0.095);
 
-  // Occlusal cusp peaks + central fossa pit around top (phi near 0)
-  let y = 0.44 + 0.52 * cosP;
-  if (phi < Math.PI * 0.48) {
-    const t = 1 - phi / (Math.PI * 0.48);
-    // 4 anatomical cusps at diagonal angles + central depression
-    const cuspElev = 0.12 * Math.sin(phi * 2.6) * (0.5 + 0.5 * Math.cos(4 * (theta - Math.PI / 4)));
-    const centralFossa = -0.13 * Math.pow(t, 2.2);
-    y += cuspElev + centralFossa;
-  }
-  y *= scaleY;
+  const x = rXZ * Math.cos(theta);
+  const z = rXZ * Math.sin(theta) * 0.92;
+  const y = (0.44 + 0.44 * cosP + cuspRelief) * scaleY;
   return new THREE.Vector3(x, y, z);
 }
 
-/**
- * Build a solid manifold cutaway crown shell between [thetaStart, thetaEnd]
- * with crisp separate face groups so lighting & cutaway edges render cleanly.
- */
 function buildCutawayShellGeometry({
   thetaStart,
   thetaEnd,
   outerScale = 1.0,
   innerScale = 0.82,
   outerYScale = 1.0,
-  innerYScale = 0.94,
-  uSegs = 46,
-  vSegs = 30,
+  innerYScale = 0.92,
+  uSegs = 40,
+  vSegs = 26,
 }) {
   const positions = [];
   const indices = [];
 
-  const pushTri = (a, b, c) => {
-    const base = positions.length / 3;
-    positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
-    indices.push(base, base + 1, base + 2);
+  const addVertex = (v) => {
+    const idx = positions.length / 3;
+    positions.push(v.x, v.y, v.z);
+    return idx;
   };
 
-  const pushQuad = (p00, p10, p11, p01) => {
-    pushTri(p00, p10, p11);
-    pushTri(p00, p11, p01);
+  const pushQuad = (a, b, c, d) => {
+    indices.push(a, b, c, a, c, d);
   };
 
   const gridOuter = [];
@@ -149,21 +128,16 @@ function buildCutawayShellGeometry({
   for (let i = 0; i <= uSegs; i++) {
     const u = i / uSegs;
     const theta = thetaStart + u * (thetaEnd - thetaStart);
-    const colOut = [];
-    const colIn = [];
+    gridOuter[i] = [];
+    gridInner[i] = [];
     for (let j = 0; j <= vSegs; j++) {
       const v = j / vSegs;
-      const phi = 0.03 + v * (Math.PI * 0.88 - 0.03);
-      colOut.push(evalCrownPoint(theta, phi, outerScale, outerYScale));
-      const pIn = evalCrownPoint(theta, phi, innerScale, innerYScale);
-      pIn.y -= 0.025;
-      colIn.push(pIn);
+      const phi = 0.14 + v * (Math.PI * 0.78);
+      gridOuter[i][j] = addVertex(evalCrownPoint(theta, phi, outerScale, outerYScale));
+      gridInner[i][j] = addVertex(evalCrownPoint(theta, phi, innerScale, innerYScale));
     }
-    gridOuter.push(colOut);
-    gridInner.push(colIn);
   }
 
-  // Outer surface & Inner surface
   for (let i = 0; i < uSegs; i++) {
     for (let j = 0; j < vSegs; j++) {
       pushQuad(gridOuter[i][j], gridOuter[i][j + 1], gridOuter[i + 1][j + 1], gridOuter[i + 1][j]);
@@ -171,13 +145,11 @@ function buildCutawayShellGeometry({
     }
   }
 
-  // Cutaway end caps at i = 0 and i = uSegs
   for (let j = 0; j < vSegs; j++) {
     pushQuad(gridOuter[0][j], gridInner[0][j], gridInner[0][j + 1], gridOuter[0][j + 1]);
     pushQuad(gridOuter[uSegs][j], gridOuter[uSegs][j + 1], gridInner[uSegs][j + 1], gridInner[uSegs][j]);
   }
 
-  // Occlusal top lip closure (j = 0) & Cervical base closure (j = vSegs)
   for (let i = 0; i < uSegs; i++) {
     pushQuad(gridOuter[i][0], gridOuter[i + 1][0], gridInner[i + 1][0], gridInner[i][0]);
     pushQuad(gridOuter[i][vSegs], gridInner[i][vSegs], gridInner[i + 1][vSegs], gridOuter[i + 1][vSegs]);
@@ -190,10 +162,7 @@ function buildCutawayShellGeometry({
   return geom;
 }
 
-/**
- * Build a smooth organic tapered dental root along a 3D spline.
- */
-function buildTaperedRootGeometry(curve, radialSegs = 22, tubularSegs = 32, baseRadius = 0.29) {
+function buildTaperedRootGeometry(curve, radialSegs = 18, tubularSegs = 26, baseRadius = 0.29) {
   const frames = curve.computeFrenetFrames(tubularSegs, false);
   const positions = [];
   const indices = [];
@@ -203,20 +172,13 @@ function buildTaperedRootGeometry(curve, radialSegs = 22, tubularSegs = 32, base
     const pt = curve.getPointAt(t);
     const N = frames.normals[i];
     const B = frames.binormals[i];
-    // Smooth organic root taper ending cleanly in rounded apex
     const r = baseRadius * (1 - 0.78 * Math.pow(t, 0.85)) * Math.sin(Math.min(Math.PI / 2, (1 - t) * 4.2 + 0.14));
 
     for (let j = 0; j <= radialSegs; j++) {
       const a = (j / radialSegs) * Math.PI * 2;
-      const sin = Math.sin(a);
-      const cos = Math.cos(a);
-      // Slightly oval cross-section like real molar roots
-      const rx = r * 1.12 * cos;
-      const rz = r * 0.88 * sin;
-      const vx = pt.x + rx * N.x + rz * B.x;
-      const vy = pt.y + rx * N.y + rz * B.y;
-      const vz = pt.z + rx * N.z + rz * B.z;
-      positions.push(vx, vy, vz);
+      const rx = r * 1.12 * Math.cos(a);
+      const rz = r * 0.88 * Math.sin(a);
+      positions.push(pt.x + rx * N.x + rz * B.x, pt.y + rx * N.y + rz * B.y, pt.z + rx * N.z + rz * B.z);
     }
   }
 
@@ -237,43 +199,6 @@ function buildTaperedRootGeometry(curve, radialSegs = 22, tubularSegs = 32, base
   return geom;
 }
 
-/**
- * Create a clean studio environment cubemap via PMREMGenerator so enamel speculars gleam offline.
- */
-function createStudioEnv(renderer) {
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x162026);
-
-  const panelA = new THREE.Mesh(
-    new THREE.PlaneGeometry(12, 12),
-    new THREE.MeshBasicMaterial({ color: 0xfff3de, side: THREE.DoubleSide })
-  );
-  panelA.position.set(6, 7, 5);
-  panelA.lookAt(0, 0, 0);
-  envScene.add(panelA);
-
-  const panelB = new THREE.Mesh(
-    new THREE.PlaneGeometry(10, 10),
-    new THREE.MeshBasicMaterial({ color: 0x7bc3d6, side: THREE.DoubleSide })
-  );
-  panelB.position.set(-7, 2, -4);
-  panelB.lookAt(0, 0, 0);
-  envScene.add(panelB);
-
-  const panelC = new THREE.Mesh(
-    new THREE.PlaneGeometry(12, 8),
-    new THREE.MeshBasicMaterial({ color: 0xdfbe8c, side: THREE.DoubleSide })
-  );
-  panelC.position.set(0, -7, 4);
-  panelC.lookAt(0, 0, 0);
-  envScene.add(panelC);
-
-  const envRT = pmrem.fromScene(envScene, 0.04);
-  pmrem.dispose();
-  return envRT;
-}
-
 export function createTooth3DScene(container, options = {}) {
   const {
     initialRegion = 'enamel',
@@ -290,36 +215,32 @@ export function createTooth3DScene(container, options = {}) {
   const height = container.clientHeight || 420;
 
   const renderer = new THREE.WebGLRenderer({
-    antialias: true,
+    antialias: !isMobile,
     alpha: true,
-    powerPreference: 'high-performance',
+    powerPreference: 'default',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
   renderer.setSize(width, height);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.14;
   container.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
-  const envRT = createStudioEnv(renderer);
-  scene.environment = envRT.texture;
-
   const camera = new THREE.PerspectiveCamera(36, width / height, 0.1, 40);
-  camera.position.set(0, 0.05, 5.2);
+  camera.position.set(0, 0.05, isMobile ? 5.75 : 5.15);
 
-  // Studio Three-Point Lighting
-  const ambient = new THREE.AmbientLight(0xf6efe4, 0.65);
-  scene.add(ambient);
+  // Crisp Studio Four-Point Lighting (fast shader compile without PMREM stalls)
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x16242c, 0.95));
 
-  const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.1);
+  const keyLight = new THREE.DirectionalLight(0xfff1dc, 2.25);
   keyLight.position.set(3.8, 4.8, 4.4);
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0x7ac3d8, 1.5);
+  const rimLight = new THREE.DirectionalLight(0x7ac3d8, 1.55);
   rimLight.position.set(-4.2, 2.2, -3.5);
   scene.add(rimLight);
 
-  const warmFill = new THREE.PointLight(0xe5bd82, 1.1, 14);
+  const warmFill = new THREE.PointLight(0xe5bd82, 1.25, 14);
   warmFill.position.set(1.5, -2.5, 3.2);
   scene.add(warmFill);
 
@@ -327,10 +248,10 @@ export function createTooth3DScene(container, options = {}) {
   rootGroup.position.y = 0.08;
   scene.add(rootGroup);
 
-  const uSegs = isMobile ? 30 : 46;
-  const vSegs = isMobile ? 20 : 30;
+  const uSegs = isMobile ? 22 : 34;
+  const vSegs = isMobile ? 16 : 24;
 
-  // 1. OUTER ENAMEL CROWN (cutaway opening front-right [0.18 .. 1.38 rad])
+  // 1. OUTER ENAMEL CROWN
   const enamelGeo = buildCutawayShellGeometry({
     thetaStart: 1.34,
     thetaEnd: Math.PI * 2 + 0.2,
@@ -341,24 +262,20 @@ export function createTooth3DScene(container, options = {}) {
     uSegs,
     vSegs,
   });
-  const enamelMat = new THREE.MeshPhysicalMaterial({
+  const enamelMat = new THREE.MeshStandardMaterial({
     color: 0xfbf7ef,
-    roughness: 0.14,
-    metalness: 0.0,
-    clearcoat: 1.0,
-    clearcoatRoughness: 0.1,
-    sheen: 0.35,
-    sheenColor: new THREE.Color(0xfff4e0),
+    roughness: 0.18,
+    metalness: 0.06,
     transparent: true,
     opacity: 0.95,
     emissive: new THREE.Color(0xc7a36b),
-    emissiveIntensity: 0.04,
+    emissiveIntensity: 0.05,
   });
   const enamelMesh = new THREE.Mesh(enamelGeo, enamelMat);
   enamelMesh.userData.region = 'enamel';
   rootGroup.add(enamelMesh);
 
-  // 2. DENTIN CORE (stepped cutaway slightly narrower [0.46 .. 1.12 rad] to expose pulp!)
+  // 2. DENTIN CORE
   const dentinGeo = buildCutawayShellGeometry({
     thetaStart: 1.14,
     thetaEnd: Math.PI * 2 + 0.44,
@@ -371,8 +288,8 @@ export function createTooth3DScene(container, options = {}) {
   });
   const dentinMat = new THREE.MeshStandardMaterial({
     color: 0xe6c891,
-    roughness: 0.42,
-    metalness: 0.04,
+    roughness: 0.4,
+    metalness: 0.05,
     transparent: true,
     opacity: 0.96,
     emissive: new THREE.Color(0xc99642),
@@ -382,33 +299,31 @@ export function createTooth3DScene(container, options = {}) {
   dentinMesh.userData.region = 'dentin';
   rootGroup.add(dentinMesh);
 
-  // 3. PULP CHAMBER (organic core + cusp horns)
+  // 3. PULP CHAMBER
   const pulpGroup = new THREE.Group();
-  const pulpMat = new THREE.MeshPhysicalMaterial({
+  const pulpMat = new THREE.MeshStandardMaterial({
     color: 0xdf6b67,
-    roughness: 0.28,
-    metalness: 0.02,
-    clearcoat: 0.5,
+    roughness: 0.3,
+    metalness: 0.04,
     emissive: new THREE.Color(0xd94848),
-    emissiveIntensity: 0.18,
+    emissiveIntensity: 0.2,
     transparent: true,
     opacity: 0.96,
   });
-  const pulpBodyGeo = new THREE.SphereGeometry(0.32, isMobile ? 18 : 28, isMobile ? 16 : 24);
+  const pulpBodyGeo = new THREE.SphereGeometry(0.32, isMobile ? 16 : 22, isMobile ? 14 : 18);
   pulpBodyGeo.scale(1.08, 1.12, 0.9);
   const pulpBody = new THREE.Mesh(pulpBodyGeo, pulpMat);
   pulpBody.position.set(0, 0.23, 0);
   pulpBody.userData.region = 'pulp';
   pulpGroup.add(pulpBody);
 
-  // Pulp horns reaching toward molar cusps
   const hornPositions = [
     [-0.17, 0.48, 0.14],
     [0.17, 0.48, 0.14],
     [-0.17, 0.47, -0.14],
     [0.17, 0.47, -0.14],
   ];
-  const hornGeo = new THREE.ConeGeometry(0.085, 0.28, 16);
+  const hornGeo = new THREE.ConeGeometry(0.085, 0.28, 12);
   hornPositions.forEach(([hx, hy, hz]) => {
     const horn = new THREE.Mesh(hornGeo, pulpMat);
     horn.position.set(hx, hy, hz);
@@ -419,64 +334,58 @@ export function createTooth3DScene(container, options = {}) {
   });
   rootGroup.add(pulpGroup);
 
-  // 4. BIFURCATED ANATOMICAL ROOTS + CERVICAL TRUNK
+  // 4. BIFURCATED ANATOMICAL ROOTS
   const rootsGroup = new THREE.Group();
-  const rootMat = new THREE.MeshPhysicalMaterial({
+  const rootMat = new THREE.MeshStandardMaterial({
     color: 0xe6dac4,
     roughness: 0.44,
-    metalness: 0.02,
-    clearcoat: 0.25,
+    metalness: 0.03,
     transparent: true,
     opacity: 0.92,
     emissive: new THREE.Color(0xc7a36b),
     emissiveIntensity: 0.03,
   });
 
-  // Root trunk connecting CEJ cleanly to bifurcation
   const trunkCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0.14, 0),
     new THREE.Vector3(0, -0.12, 0),
     new THREE.Vector3(0, -0.34, 0),
   ]);
-  const trunkGeo = buildTaperedRootGeometry(trunkCurve, isMobile ? 18 : 26, 14, 0.56);
-  const trunkMesh = new THREE.Mesh(trunkGeo, rootMat);
+  const trunkMesh = new THREE.Mesh(buildTaperedRootGeometry(trunkCurve, 14, 20, 0.56), rootMat);
   trunkMesh.userData.region = 'roots';
   rootsGroup.add(trunkMesh);
 
-  // Mesial & Distal molar roots (plus subtle lingual/buccal root curvature)
-  const mesialCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.22, -0.05, 0.02),
-    new THREE.Vector3(-0.31, -0.58, 0.08),
-    new THREE.Vector3(-0.39, -1.08, 0.03),
-    new THREE.Vector3(-0.33, -1.42, -0.04),
-  ]);
-  const distalCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.22, -0.05, -0.02),
-    new THREE.Vector3(0.32, -0.56, -0.05),
-    new THREE.Vector3(0.41, -1.04, 0.02),
-    new THREE.Vector3(0.35, -1.39, 0.06),
-  ]);
-  const lingualCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(0.0, -0.06, -0.18),
-    new THREE.Vector3(0.02, -0.58, -0.29),
-    new THREE.Vector3(-0.02, -1.06, -0.31),
-    new THREE.Vector3(-0.04, -1.32, -0.24),
-  ]);
-
-  [mesialCurve, distalCurve, lingualCurve].forEach((curve, idx) => {
-    const rGeo = buildTaperedRootGeometry(
-      curve,
-      isMobile ? 16 : 22,
-      isMobile ? 22 : 30,
-      idx === 2 ? 0.25 : 0.3
+  const rootCurves = [
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-0.22, -0.05, 0.02),
+      new THREE.Vector3(-0.31, -0.58, 0.08),
+      new THREE.Vector3(-0.39, -1.08, 0.03),
+      new THREE.Vector3(-0.33, -1.42, -0.04),
+    ]),
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.22, -0.05, -0.02),
+      new THREE.Vector3(0.32, -0.56, -0.05),
+      new THREE.Vector3(0.41, -1.04, 0.02),
+      new THREE.Vector3(0.35, -1.39, 0.06),
+    ]),
+    new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0.0, -0.06, -0.18),
+      new THREE.Vector3(0.02, -0.58, -0.29),
+      new THREE.Vector3(-0.02, -1.06, -0.31),
+      new THREE.Vector3(-0.04, -1.32, -0.24),
+    ]),
+  ];
+  rootCurves.forEach((curve, idx) => {
+    const rMesh = new THREE.Mesh(
+      buildTaperedRootGeometry(curve, isMobile ? 12 : 16, isMobile ? 18 : 24, idx === 2 ? 0.25 : 0.3),
+      rootMat
     );
-    const rMesh = new THREE.Mesh(rGeo, rootMat);
     rMesh.userData.region = 'roots';
     rootsGroup.add(rMesh);
   });
   rootGroup.add(rootsGroup);
 
-  // 5. DENTAL NERVES & VASCULAR FILAMENTS (glowing channels through roots)
+  // 5. DENTAL NERVES & VASCULAR FILAMENTS
   const nervesGroup = new THREE.Group();
   const nerveMat = new THREE.MeshStandardMaterial({
     color: 0xffb36c,
@@ -486,7 +395,7 @@ export function createTooth3DScene(container, options = {}) {
     emissiveIntensity: 0.72,
   });
 
-  const nervePaths = [
+  [
     new THREE.CatmullRomCurve3([
       new THREE.Vector3(-0.1, 0.22, 0.02),
       new THREE.Vector3(-0.22, -0.12, 0.04),
@@ -508,56 +417,23 @@ export function createTooth3DScene(container, options = {}) {
       new THREE.Vector3(-0.02, -1.05, -0.3),
       new THREE.Vector3(-0.04, -1.27, -0.24),
     ]),
-  ];
-
-  nervePaths.forEach((nCurve) => {
-    const tubeGeo = new THREE.TubeGeometry(nCurve, isMobile ? 22 : 34, 0.026, 10, false);
-    const tubeMesh = new THREE.Mesh(tubeGeo, nerveMat);
+  ].forEach((nCurve) => {
+    const tubeMesh = new THREE.Mesh(new THREE.TubeGeometry(nCurve, isMobile ? 16 : 24, 0.026, 8, false), nerveMat);
     tubeMesh.userData.region = 'nerves';
     nervesGroup.add(tubeMesh);
   });
   rootGroup.add(nervesGroup);
 
-  // Subtle architectural champagne orbital ring
-  const ringGeo = new THREE.TorusGeometry(1.52, 0.009, 12, 96);
-  const ringMat = new THREE.MeshStandardMaterial({
-    color: 0xdfc394,
-    metalness: 0.75,
-    roughness: 0.25,
-    transparent: true,
-    opacity: 0.45,
-  });
-  const orbitalRing = new THREE.Mesh(ringGeo, ringMat);
+  const orbitalRing = new THREE.Mesh(
+    new THREE.TorusGeometry(1.52, 0.009, 10, 64),
+    new THREE.MeshStandardMaterial({ color: 0xdfc394, metalness: 0.72, roughness: 0.28, transparent: true, opacity: 0.45 })
+  );
   orbitalRing.rotation.x = Math.PI * 0.44;
   orbitalRing.rotation.y = 0.2;
   orbitalRing.position.y = -0.35;
   rootGroup.add(orbitalRing);
 
-  // Soft ambient clinical particles (desktop only when motion active)
-  let particles = null;
-  if (!isMobile) {
-    const pCount = 28;
-    const pPos = new Float32Array(pCount * 3);
-    for (let i = 0; i < pCount; i++) {
-      const angle = (i / pCount) * Math.PI * 2;
-      const rad = 1.65 + (i % 5) * 0.25;
-      pPos[i * 3] = Math.cos(angle) * rad;
-      pPos[i * 3 + 1] = ((i % 7) - 3) * 0.48;
-      pPos[i * 3 + 2] = Math.sin(angle) * rad;
-    }
-    const pGeo = new THREE.BufferGeometry();
-    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-    const pMat = new THREE.PointsMaterial({
-      color: 0xe2c799,
-      size: 0.032,
-      transparent: true,
-      opacity: 0.48,
-    });
-    particles = new THREE.Points(pGeo, pMat);
-    scene.add(particles);
-  }
-
-  // Interaction & State
+  // State & Demand-Driven Render Scheduling
   let activeRegion = initialRegion;
   let hoveredRegion = null;
   let targetRotX = 0.16;
@@ -567,14 +443,29 @@ export function createTooth3DScene(container, options = {}) {
   let dragOffsetRotX = 0;
   let pointerX = 0;
   let pointerY = 0;
+  let pointerInside = false;
   let scrollProgress = 0;
   let isDragging = false;
   let dragMoved = false;
   let lastPointer = { x: 0, y: 0 };
+  let isVisible = true;
+  let animId = null;
+  let disposed = false;
+  let lastTickMs = 0;
+  let activeUntilMs = performance.now() + 1400;
 
   const regionMeshes = [enamelMesh, dentinMesh, pulpGroup, nervesGroup, rootsGroup];
   const raycaster = new THREE.Raycaster();
   const pointerNDC = new THREE.Vector2();
+
+  function wake(durationMs = 1300) {
+    if (disposed) return;
+    activeUntilMs = Math.max(activeUntilMs, performance.now() + durationMs);
+    if (!animId && isVisible && !document.hidden) {
+      lastTickMs = 0;
+      animId = requestAnimationFrame(tick);
+    }
+  }
 
   function applyRegionPreset(regionId) {
     activeRegion = regionId;
@@ -582,8 +473,8 @@ export function createTooth3DScene(container, options = {}) {
     targetRotX = preset.targetRot.x;
     targetRotY = preset.targetRot.y;
     targetZoom = preset.targetZoom;
+    wake(1400);
   }
-  applyRegionPreset(initialRegion);
 
   function updateRaycast(clientX, clientY) {
     const rect = renderer.domElement.getBoundingClientRect();
@@ -601,6 +492,7 @@ export function createTooth3DScene(container, options = {}) {
 
   const onPointerMove = (e) => {
     const rect = renderer.domElement.getBoundingClientRect();
+    pointerInside = true;
     pointerX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
     pointerY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
 
@@ -611,6 +503,7 @@ export function createTooth3DScene(container, options = {}) {
       dragOffsetRotY += dx * 0.008;
       dragOffsetRotX = Math.max(-0.5, Math.min(0.5, dragOffsetRotX + dy * 0.006));
       lastPointer = { x: e.clientX, y: e.clientY };
+      wake(900);
       return;
     }
 
@@ -620,12 +513,14 @@ export function createTooth3DScene(container, options = {}) {
       renderer.domElement.style.cursor = hit ? 'pointer' : 'grab';
       onHoverRegion(hit);
     }
+    wake(900);
   };
 
   const onPointerDown = (e) => {
     isDragging = true;
     dragMoved = false;
     lastPointer = { x: e.clientX, y: e.clientY };
+    wake(900);
   };
 
   const onPointerUp = (e) => {
@@ -643,12 +538,14 @@ export function createTooth3DScene(container, options = {}) {
 
   const onPointerLeave = () => {
     isDragging = false;
+    pointerInside = false;
     pointerX = 0;
     pointerY = 0;
     if (hoveredRegion !== null) {
       hoveredRegion = null;
       onHoverRegion(null);
     }
+    wake(900);
   };
 
   renderer.domElement.addEventListener('pointermove', onPointerMove);
@@ -656,7 +553,6 @@ export function createTooth3DScene(container, options = {}) {
   window.addEventListener('pointerup', onPointerUp);
   renderer.domElement.addEventListener('pointerleave', onPointerLeave);
 
-  // ResizeObserver for crisp layout transitions
   const resizeObserver = new ResizeObserver(() => {
     const w = container.clientWidth;
     const h = container.clientHeight;
@@ -664,22 +560,30 @@ export function createTooth3DScene(container, options = {}) {
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     renderer.setSize(w, h);
+    wake(600);
   });
   resizeObserver.observe(container);
 
-  // Animation loop
-  let animId = null;
-  let disposed = false;
-  const clock = new THREE.Clock();
+  const io = new IntersectionObserver(
+    (entries) => {
+      isVisible = !!entries[0]?.isIntersecting;
+      if (isVisible) wake(900);
+    },
+    { threshold: 0.05 }
+  );
+  io.observe(container);
 
-  function tick() {
-    if (disposed) return;
-    animId = requestAnimationFrame(tick);
+  const onVisChange = () => {
+    if (!document.hidden && isVisible) wake(800);
+  };
+  document.addEventListener('visibilitychange', onVisChange);
 
-    const t = clock.getElapsedTime();
-    const lerpSpeed = reducedMotion ? 0.25 : 0.065;
+  // Set initial posed frame synchronously so first paint matches active layer cleanly
+  rootGroup.rotation.x = targetRotX;
+  rootGroup.rotation.y = targetRotY;
 
-    // Target opacity & highlight per anatomical layer
+  function stepState() {
+    const lerpSpeed = reducedMotion ? 0.4 : 0.14;
     const inspectInterior = activeRegion === 'pulp' || activeRegion === 'nerves';
     const inspectDentin = activeRegion === 'dentin';
     const inspectRoots = activeRegion === 'roots';
@@ -692,43 +596,63 @@ export function createTooth3DScene(container, options = {}) {
     dentinMat.opacity += (targetDentinOp - dentinMat.opacity) * lerpSpeed;
     rootMat.opacity += (targetRootOp - rootMat.opacity) * lerpSpeed;
 
-    // Gentle emissive highlights on active / hovered structure
-    const activeGlow = (id) => (activeRegion === id ? 0.36 : hoveredRegion === id ? 0.2 : 0.04);
+    const activeGlow = (id) => (activeRegion === id ? 0.36 : hoveredRegion === id ? 0.2 : 0.05);
     enamelMat.emissiveIntensity += (activeGlow('enamel') * 0.6 - enamelMat.emissiveIntensity) * lerpSpeed;
     dentinMat.emissiveIntensity += (activeGlow('dentin') - dentinMat.emissiveIntensity) * lerpSpeed;
-    pulpMat.emissiveIntensity += ((activeRegion === 'pulp' ? 0.72 : hoveredRegion === 'pulp' ? 0.45 : 0.18) - pulpMat.emissiveIntensity) * lerpSpeed;
+    pulpMat.emissiveIntensity += ((activeRegion === 'pulp' ? 0.72 : hoveredRegion === 'pulp' ? 0.45 : 0.2) - pulpMat.emissiveIntensity) * lerpSpeed;
     rootMat.emissiveIntensity += (activeGlow('roots') * 0.7 - rootMat.emissiveIntensity) * lerpSpeed;
+    nerveMat.emissiveIntensity = activeRegion === 'nerves' ? 1.1 : hoveredRegion === 'nerves' ? 0.9 : 0.6;
 
-    const pulse = reducedMotion ? 0.75 : 0.65 + 0.25 * Math.sin(t * 2.4);
-    nerveMat.emissiveIntensity = activeRegion === 'nerves' ? 1.25 * pulse : hoveredRegion === 'nerves' ? 0.95 : 0.55;
-
-    // Smooth levitation + gentle rotation + cursor parallax + scroll rotation
-    const idleFloat = reducedMotion ? 0 : Math.sin(t * 1.15) * 0.055;
-    const idleSpin = reducedMotion ? 0 : Math.sin(t * 0.35) * 0.16;
     const parallaxY = reducedMotion ? 0 : pointerX * 0.22;
     const parallaxX = reducedMotion ? 0 : pointerY * 0.14;
     const scrollRot = scrollProgress * 0.85;
 
     const goalX = targetRotX + dragOffsetRotX + parallaxX;
-    const goalY = targetRotY + dragOffsetRotY + idleSpin + parallaxY + scrollRot;
+    const goalY = targetRotY + dragOffsetRotY + parallaxY + scrollRot;
 
     rootGroup.rotation.x += (goalX - rootGroup.rotation.x) * lerpSpeed;
     rootGroup.rotation.y += (goalY - rootGroup.rotation.y) * lerpSpeed;
-    rootGroup.position.y += (0.08 + idleFloat - rootGroup.position.y) * lerpSpeed;
+    rootGroup.position.y += (0.08 - rootGroup.position.y) * lerpSpeed;
 
     const baseCamZ = isMobile ? 5.75 : 5.15;
     const goalCamZ = baseCamZ / targetZoom;
     camera.position.z += (goalCamZ - camera.position.z) * lerpSpeed;
 
-    if (!reducedMotion) {
-      orbitalRing.rotation.z = t * 0.14;
-      if (particles) particles.rotation.y = t * 0.04;
+    if (!reducedMotion && pointerInside) {
+      orbitalRing.rotation.z += 0.004;
     }
 
-    renderer.render(scene, camera);
+    const delta =
+      Math.abs(goalX - rootGroup.rotation.x) +
+      Math.abs(goalY - rootGroup.rotation.y) +
+      Math.abs(goalCamZ - camera.position.z) +
+      Math.abs(targetEnamelOp - enamelMat.opacity);
+
+    return delta;
   }
 
-  tick();
+  function tick(now) {
+    animId = null;
+    if (disposed || !isVisible || document.hidden) return;
+
+    // Throttle to ~30fps on mobile or during transitions to keep CPU cool and TBT near 0
+    if (lastTickMs && now - lastTickMs < (isMobile ? 33 : 20)) {
+      animId = requestAnimationFrame(tick);
+      return;
+    }
+    lastTickMs = now;
+
+    const delta = stepState();
+    renderer.render(scene, camera);
+
+    if (isDragging || pointerInside || (!reducedMotion && delta > 0.0012 && now < activeUntilMs)) {
+      animId = requestAnimationFrame(tick);
+    }
+  }
+
+  applyRegionPreset(initialRegion);
+  stepState();
+  renderer.render(scene, camera);
   onReady();
 
   return {
@@ -739,14 +663,18 @@ export function createTooth3DScene(container, options = {}) {
     },
     setReducedMotion(val) {
       reducedMotion = !!val;
+      wake(500);
     },
     setScrollProgress(p) {
       scrollProgress = Math.max(0, Math.min(1, p));
+      wake(600);
     },
     dispose() {
       disposed = true;
       if (animId) cancelAnimationFrame(animId);
       resizeObserver.disconnect();
+      io.disconnect();
+      document.removeEventListener('visibilitychange', onVisChange);
       renderer.domElement.removeEventListener('pointermove', onPointerMove);
       renderer.domElement.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointerup', onPointerUp);
@@ -758,7 +686,6 @@ export function createTooth3DScene(container, options = {}) {
           else obj.material.dispose();
         }
       });
-      envRT.dispose();
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
@@ -766,4 +693,3 @@ export function createTooth3DScene(container, options = {}) {
     },
   };
 }
-

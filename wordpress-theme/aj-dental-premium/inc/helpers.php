@@ -236,17 +236,163 @@ function aj_format_about_leader_bio( $text ) {
 	$pedo_url    = esc_url( aj_get_page_url_by_slug( 'riyas-pedo-care', '/riyas-pedo-care/' ) );
 	$tourism_url = esc_url( aj_get_page_url_by_slug( 'dental-tourism', '/dental-tourism/' ) );
 
-	$pedo_link    = '<a href="' . $pedo_url . '" style="color:var(--aj-champagne-text);font-weight:600;">Riya&apos;s Pedo Care</a>';
+	$pedo_link    = '<a href="' . $pedo_url . '" style="color:var(--aj-champagne-text);font-weight:600;">Riya&#039;s Pedo Care</a>';
 	$tourism_link = '<a href="' . $tourism_url . '" style="color:var(--aj-champagne-text);font-weight:600;">Dental Tourism Desk</a>';
 
-	$escaped = str_replace(
-		array( 'Riya&#039;s Pedo Care', 'Riya&apos;s Pedo Care', "Riya's Pedo Care", 'Riya’s Pedo Care' ),
-		$pedo_link,
-		$escaped
+	// Single-pass strtr prevents sequential re-matching into nested <a> tags.
+	return strtr(
+		$escaped,
+		array(
+			'Riya&#039;s Pedo Care' => $pedo_link,
+			'Riya&apos;s Pedo Care' => $pedo_link,
+			"Riya's Pedo Care"      => $pedo_link,
+			'Riya’s Pedo Care'      => $pedo_link,
+			'Dental Tourism Desk'   => $tourism_link,
+		)
 	);
-	$escaped = str_replace( 'Dental Tourism Desk', $tourism_link, $escaped );
+}
 
-	return $escaped;
+/**
+ * Render an optimized WebP <img> with optional responsive -480w.webp srcset, dimensions, decoding & priority.
+ */
+function aj_render_img( $img_url, $alt, $width, $height, $args = array() ) {
+	$eager    = ! empty( $args['eager'] );
+	$priority = ! empty( $args['priority'] );
+	$sizes    = isset( $args['sizes'] ) ? $args['sizes'] : '(max-width: 768px) 92vw, 480px';
+	$class    = isset( $args['class'] ) ? $args['class'] : '';
+	$style    = isset( $args['style'] ) ? $args['style'] : '';
+
+	$srcset   = '';
+	$base_uri = AJ_THEME_URI . '/assets/images/';
+	if ( 0 === strpos( $img_url, $base_uri ) && substr( $img_url, -5 ) === '.webp' ) {
+		$rel_file = substr( $img_url, strlen( $base_uri ) );
+		$full_fs  = AJ_THEME_DIR . '/assets/images/' . $rel_file;
+		$mob_file = substr( $rel_file, 0, -5 ) . '-480w.webp';
+		$mob_fs   = AJ_THEME_DIR . '/assets/images/' . $mob_file;
+		if ( file_exists( $mob_fs ) && file_exists( $full_fs ) ) {
+			$srcset = AJ_THEME_URI . '/assets/images/' . $mob_file . ' 480w, ' . $img_url . ' ' . (int) $width . 'w';
+		}
+	}
+
+	$attrs  = 'src="' . esc_url( $img_url ) . '" alt="' . esc_attr( $alt ) . '" width="' . (int) $width . '" height="' . (int) $height . '"';
+	$attrs .= ' decoding="async" loading="' . ( $eager ? 'eager' : 'lazy' ) . '"';
+	if ( $priority ) {
+		$attrs .= ' fetchpriority="high"';
+	}
+	if ( $srcset ) {
+		$attrs .= ' srcset="' . esc_attr( $srcset ) . '" sizes="' . esc_attr( $sizes ) . '"';
+	}
+	if ( $class ) {
+		$attrs .= ' class="' . esc_attr( $class ) . '"';
+	}
+	if ( $style ) {
+		$attrs .= ' style="' . esc_attr( $style ) . '"';
+	}
+	return '<img ' . $attrs . ' />';
+}
+
+/**
+ * Verified clinic FAQ catalog used consistently across UI templates and FAQPage JSON-LD.
+ */
+function aj_get_faqs_data( $scope = 'all' ) {
+	$cfg = aj_clinic_config();
+	$all = array(
+		array(
+			'cat'   => 'Choosing & Booking',
+			'home'  => true,
+			'q'     => 'How do I choose a dental clinic in West Tambaram?',
+			'a'     => 'Look for verified dental surgeon oversight, documented Class-B autoclave sterilization protocols, transparent pre-treatment review of options and timelines, dedicated specialty support for children and restorative procedures, and convenient local clinic timings.',
+		),
+		array(
+			'cat'   => 'Treatments',
+			'home'  => true,
+			'q'     => 'What dental treatments are available at AJ Dental in Tambaram?',
+			'a'     => "AJ Multispeciality Dental Clinic offers 12 core clinical services including Dental Implants, Clear Aligners & Braces, Root Canal Treatment, Crowns & Fixed Bridges, Teeth Whitening & Cosmetic Dentistry, Pediatric Dentistry at Riya's Pedo Care, Gum Treatments & Flap Surgery, Oral Surgery & Wisdom Teeth, Dental Trauma Care, Complete & Partial Dentures, Scaling & Polishing, and Dental Tourism coordination.",
+		),
+		array(
+			'cat'   => 'Choosing & Booking',
+			'home'  => true,
+			'q'     => 'How can I book an appointment or contact AJ Dental via WhatsApp?',
+			'a'     => 'Request a slot through our online booking form, call ' . $cfg['primary_phone'] . ' or ' . $cfg['secondary_phone'] . ', or message us directly via WhatsApp. Online submissions remain pending until reception confirms your consultation timing.',
+		),
+		array(
+			'cat'   => 'Treatments',
+			'home'  => false,
+			'q'     => 'Does AJ Dental provide dental implants, braces, and clear aligners?',
+			'a'     => 'Yes. Dental Implants are planned using clinical assessments and digital imaging, while orthodontic care includes transparent removable Clear Aligners as well as metal and ceramic braces.',
+		),
+		array(
+			'cat'   => 'Pediatric Dentistry',
+			'home'  => true,
+			'q'     => "Is pediatric dental care available at Riya's Pedo Care?",
+			'a'     => "Yes. Riya's Pedo Care is AJ Multispeciality Dental Clinic's child-focused dental wing in West Tambaram, utilizing gentle Tell-Show-Do visits, pit and fissure sealants, topical fluoride, oral habit guidance, and child-friendly restorations.",
+		),
+		array(
+			'cat'   => 'Location & Timings',
+			'home'  => true,
+			'q'     => 'Where is AJ Multispeciality Dental Clinic located and what are the hours?',
+			'a'     => $cfg['address'] . '. Open ' . $cfg['hours_mon_sat'] . '; ' . $cfg['hours_sunday'] . '.',
+		),
+		array(
+			'cat'   => 'Clinical Care & Hygiene',
+			'home'  => false,
+			'q'     => 'What happens during my first dental consultation with Dr. Mercy Sakthivel?',
+			'a'     => $cfg['director'] . ' conducts an unhurried oral examination, checks digital X-rays when indicated, explains findings transparently, and discusses suitable treatment options before starting care.',
+		),
+		array(
+			'cat'   => 'Treatments',
+			'home'  => false,
+			'q'     => 'Are root canal treatments and dental fillings uncomfortable?',
+			'a'     => 'Modern local anesthesia, rotary endodontics, and patient-paced care keep root canal therapy and tooth-colored fillings gentle and comfortable.',
+		),
+		array(
+			'cat'   => 'Clinical Care & Hygiene',
+			'home'  => false,
+			'q'     => 'What sterilization standards does AJ Multispeciality Dental Clinic follow?',
+			'a'     => 'Reusable instruments undergo ultrasonic cleaning, indicator pouch sealing, and pressurized Class-B autoclave sterilization, paired with fresh single-use disposables for every patient and surface disinfection between visits.',
+		),
+		array(
+			'cat'   => 'Clinical Care & Hygiene',
+			'home'  => false,
+			'q'     => 'Are visiting dental specialist consultations available?',
+			'a'     => 'Yes. Multispeciality care spans orthodontics, endodontics, prosthodontics, periodontics, and oral surgery alongside general and pediatric consultations. Please contact reception for visiting specialist timings.',
+		),
+		array(
+			'cat'   => 'Dental Tourism',
+			'home'  => false,
+			'q'     => 'How do international patients plan dental tourism visits in Chennai?',
+			'a'     => 'Overseas patients submit an enquiry or share X-rays remotely for preliminary review and virtual discussion prior to traveling. Our West Tambaram clinic sits approximately 15 to 20 minutes from Chennai International Airport (MAA).',
+		),
+	);
+
+	if ( 'home' === $scope ) {
+		return array_values( array_filter( $all, function ( $item ) { return ! empty( $item['home'] ); } ) );
+	}
+	if ( 'pedo' === $scope ) {
+		return array(
+			array(
+				'cat' => 'Pediatric Dentistry',
+				'q'   => "When should my child first visit Riya's Pedo Care?",
+				'a'   => 'An initial check-up around age 1 or within 6 months of the first baby tooth erupting is recommended so children build comfort with positive preventive visits early.',
+			),
+			array(
+				'cat' => 'Pediatric Dentistry',
+				'q'   => 'Are primary milk teeth important if they shed later?',
+				'a'   => 'Yes. Healthy milk teeth support comfortable chewing, clear speech development, and hold natural arch space guiding permanent adult teeth into proper alignment.',
+			),
+			array(
+				'cat' => 'Pediatric Dentistry',
+				'q'   => 'How does the Tell-Show-Do approach help anxious children?',
+				'a'   => 'We introduce dental mirrors and gentle air/water using friendly non-threatening words, demonstrate softly on a fingertip first, and move at a calm pace only once your child feels relaxed.',
+			),
+			array(
+				'cat' => 'Pediatric Dentistry',
+				'q'   => 'What oral habit guidance and preventive options are offered?',
+				'a'   => 'Services include pit and fissure sealants, topical fluoride remineralization, tooth-colored fillings, milk-tooth crowns, and supportive guidance for thumb-sucking or tongue-thrusting habits.',
+			),
+		);
+	}
+	return $all;
 }
 
 /**
@@ -387,7 +533,8 @@ function aj_dental_render_enquiry_form( $mode = 'appointment', $default_treatmen
 /**
  * Reusable Visiting Dentist Card Renderer.
  */
-function aj_dental_render_dentist_card( $post_id ) {
+function aj_dental_render_dentist_card( $post_id, $heading_tag = 'h3' ) {
+	$tag      = in_array( $heading_tag, array( 'h2', 'h3' ), true ) ? $heading_tag : 'h3';
 	$is_demo  = get_post_meta( $post_id, '_aj_dentist_is_demo', true );
 	$featured = get_post_meta( $post_id, '_aj_dentist_featured', true );
 	$qual     = get_post_meta( $post_id, '_aj_dentist_qualifications', true );
@@ -406,7 +553,7 @@ function aj_dental_render_dentist_card( $post_id ) {
 			<?php endif; ?>
 
 			<?php if ( has_post_thumbnail( $post_id ) ) : ?>
-				<?php echo get_the_post_thumbnail( $post_id, 'medium_large', array( 'style' => 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0;' ) ); ?>
+				<?php echo get_the_post_thumbnail( $post_id, 'medium_large', array( 'loading' => 'lazy', 'decoding' => 'async', 'style' => 'width:100%;height:100%;object-fit:cover;position:absolute;inset:0;' ) ); ?>
 			<?php else : ?>
 				<svg width="118" height="118" viewBox="0 0 120 120" fill="none" aria-hidden="true">
 					<circle cx="60" cy="60" r="56" fill="#FFFFFF" stroke="#235c6d" stroke-opacity="0.28" stroke-width="1.5" />
@@ -417,7 +564,7 @@ function aj_dental_render_dentist_card( $post_id ) {
 		</div>
 		<div class="dentist-card__body">
 			<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-				<h3 class="dentist-card__name" style="font-size:1.55rem;"><?php echo esc_html( get_the_title( $post_id ) ); ?></h3>
+				<<?php echo esc_attr( $tag ); ?> class="dentist-card__name" style="font-size:1.55rem;"><?php echo esc_html( get_the_title( $post_id ) ); ?></<?php echo esc_attr( $tag ); ?>>
 				<?php if ( '1' === $featured ) : ?>
 					<span style="font-size:0.7rem;font-weight:700;padding:0.2rem 0.65rem;border-radius:99px;background:var(--aj-champagne-soft);color:var(--aj-champagne-text);">
 						<?php esc_html_e( 'Featured', 'aj-dental-premium' ); ?>

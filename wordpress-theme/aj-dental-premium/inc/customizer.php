@@ -82,12 +82,12 @@ function aj_dental_customize_register( WP_Customize_Manager $wp_customize ) {
 	);
 
 	$hero_fields = array(
-		'aj_hero_location'     => array( 'Location Pill Text', 'West Tambaram, Chennai • Mudichur Road', 'text', 'sanitize_text_field' ),
-		'aj_hero_kicker'       => array( 'Clinic Sub-Heading', 'AJ Multispeciality Dental Clinic', 'text', 'sanitize_text_field' ),
-		'aj_hero_heading'      => array( 'Hero Headline', 'Exceptional Dental Care. Confident Smiles. Healthier Lives.', 'text', 'sanitize_text_field' ),
-		'aj_hero_description'  => array( 'Hero Supporting Copy', 'Personalized multispeciality dentistry led by Dr. Mercy Sakthivel—uniting clinical precision, Class-B autoclave sterilization, and reassuring warmth for every generation.', 'textarea', 'sanitize_textarea_field' ),
-		'aj_hero_cta_primary'  => array( 'Primary CTA Label', 'Book an Appointment', 'text', 'sanitize_text_field' ),
-		'aj_hero_cta_sec'      => array( 'Secondary CTA Label', 'Explore Treatments', 'text', 'sanitize_text_field' ),
+		'aj_hero_location'     => array( 'Location Pill Text', 'Trusted Multispeciality Dental Care in West Tambaram', 'text', 'sanitize_text_field' ),
+		'aj_hero_kicker'       => array( 'Clinic Sub-Heading', 'AJ Multispeciality Dental Clinic • Mudichur Road', 'text', 'sanitize_text_field' ),
+		'aj_hero_heading'      => array( 'Hero Headline', 'Looking for the Best Dental Clinic in West Tambaram?', 'text', 'sanitize_text_field' ),
+		'aj_hero_description'  => array( 'Hero Supporting Copy', "Discover comprehensive dental care at AJ Multispeciality Dental Clinic, West Tambaram. From dental implants and root canal treatments to braces, clear aligners, and children's dentistry at Riya's Pedo Care, explore attentive care in one convenient Mudichur Road location.", 'textarea', 'sanitize_textarea_field' ),
+		'aj_hero_cta_primary'  => array( 'Primary CTA Label', 'Book Your Appointment', 'text', 'sanitize_text_field' ),
+		'aj_hero_cta_sec'      => array( 'Secondary CTA Label', 'Explore Our Treatments', 'text', 'sanitize_text_field' ),
 	);
 	foreach ( $hero_fields as $id => $cfg ) {
 		$wp_customize->add_setting(

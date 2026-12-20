@@ -461,7 +461,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
+  flex-wrap: wrap;
   padding-inline: 0.25rem;
+}
+
+.tooth-3d-launch {
+  padding: 0.34rem 0.78rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(226, 199, 153, 0.35);
+  background: rgba(226, 199, 153, 0.12);
+  color: var(--aj-champagne-light);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  min-height: 30px;
+}
+
+.tooth-3d-launch:hover {
+  background: rgba(226, 199, 153, 0.22);
 }
 
 .tooth-explorer__label {
@@ -1364,8 +1381,14 @@ textarea.form-control {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
+  gap: 0.42rem;
   font-size: 0.89rem;
+}
+
+.footer-links a {
+  display: inline-block;
+  padding-block: 4px;
+  min-height: 26px;
 }
 
 .footer-links a:hover {
@@ -1488,41 +1511,34 @@ textarea.form-control {
   }
 }
 
-/* Preloader (Tooth-contour draw, quick & non-blocking) */
+/* Preloader (Non-blocking champagne hairline shimmer — never delays FCP/LCP text paint) */
 .aj-preloader {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
   z-index: 2500;
-  background: #11161a;
-  display: grid;
-  place-items: center;
-  transition: opacity 0.45s var(--ease-editorial), visibility 0.45s ease;
+  background: linear-gradient(90deg, var(--aj-champagne), var(--aj-champagne-light), var(--aj-clinical-blue));
+  transform-origin: left center;
+  transform: scaleX(0.35);
+  transition: transform 0.28s var(--ease-editorial), opacity 0.28s ease, visibility 0.28s ease;
+  pointer-events: none;
 }
 
 .aj-preloader--done {
+  transform: scaleX(1);
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
 }
 
 .aj-preloader__inner {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1rem;
-  color: var(--aj-champagne-light);
+  display: none;
 }
 
 .aj-preloader__path {
-  stroke-dasharray: 220;
-  stroke-dashoffset: 220;
-  animation: ajToothDraw 0.9s var(--ease-editorial) forwards;
-}
-
-@keyframes ajToothDraw {
-  to {
-    stroke-dashoffset: 0;
-  }
+  display: none;
 }
 
 /* Prose for Legal & Detailed Clinical Sections */

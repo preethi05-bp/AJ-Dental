@@ -20,7 +20,7 @@ $cfg = aj_clinic_config();
 				</div>
 			</div>
 			<div class="framed-photo" style="aspect-ratio:16/10;">
-				<img src="<?php echo esc_url( AJ_THEME_URI . '/assets/images/clinic-pedocare-lounge.webp' ); ?>" alt="Riya's Pedo Care interior lounge" width="1000" height="667" />
+				<?php echo aj_render_img( AJ_THEME_URI . '/assets/images/clinic-pedocare-lounge.webp', "Riya's Pedo Care interior lounge in West Tambaram", 1000, 667, array( 'eager' => true, 'priority' => true, 'sizes' => '(max-width:768px) 92vw, 560px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 			</div>
 		</div>
 	</div>
@@ -64,11 +64,36 @@ $cfg = aj_clinic_config();
 
 <section class="section section--ivory">
 	<div class="container">
+		<div class="section-header section-header--center" data-reveal>
+			<span class="eyebrow"><?php esc_html_e( 'Preventive & Restorative Services', 'aj-dental-premium' ); ?></span>
+			<h2><?php esc_html_e( 'Comprehensive Child Dental Services in Tambaram', 'aj-dental-premium' ); ?></h2>
+		</div>
 		<div class="grid-2">
 			<article class="editorial-card"><h3>Preventive Sealants &amp; Fluoride</h3><p class="editorial-card__text">Pit and fissure sealants block food trapping in young molars, while topical fluoride strengthens enamel against decay.</p></article>
 			<article class="editorial-card"><h3>Oral Habit Correction</h3><p class="editorial-card__text">Supportive thumb-sucking, tongue-thrusting, and mouth-breathing guidance helping protect developing dental arches.</p></article>
 			<article class="editorial-card"><h3>Pediatric Restorations</h3><p class="editorial-card__text">Biocompatible tooth-colored fillings, pulpotomy care, and stainless-steel or zirconia crowns tailored for milk teeth.</p></article>
 			<article class="editorial-card"><h3>Parent Hygiene Coaching</h3><p class="editorial-card__text">Practical brushing supervision tips, age-appropriate fluoride toothpaste amounts, and tooth-healthy snack routines.</p></article>
+		</div>
+	</div>
+</section>
+
+<section class="section section--alabaster">
+	<div class="container container--narrow">
+		<div class="section-header section-header--center" data-reveal>
+			<span class="eyebrow"><?php esc_html_e( 'Parent Clarity', 'aj-dental-premium' ); ?></span>
+			<h2><?php esc_html_e( "Frequently Asked Questions — Riya's Pedo Care", 'aj-dental-premium' ); ?></h2>
+		</div>
+		<div class="faq-list">
+			<?php foreach ( aj_get_faqs_data( 'pedo' ) as $pidx => $pf ) : $is_open = ( 0 === $pidx ); ?>
+				<div class="faq-item<?php echo $is_open ? ' faq-item--open' : ''; ?>">
+					<button type="button" class="faq-trigger" aria-expanded="<?php echo $is_open ? 'true' : 'false'; ?>">
+						<span><?php echo esc_html( $pf['q'] ); ?></span><span>− / +</span>
+					</button>
+					<div class="faq-panel"<?php echo $is_open ? '' : ' hidden'; ?>>
+						<p><?php echo esc_html( $pf['a'] ); ?></p>
+					</div>
+				</div>
+			<?php endforeach; ?>
 		</div>
 	</div>
 </section>

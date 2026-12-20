@@ -21,7 +21,7 @@ $dentists   = get_posts( array( 'post_type' => 'aj_visiting_dentist', 'post_stat
 	<div class="container">
 		<div class="grid-3">
 			<div class="editorial-card">
-				<h3>Clinic Pages</h3>
+				<h2 style="font-size:1.5rem;">Clinic Pages</h2>
 				<ul class="footer-links" style="margin-top:0.8rem;color:var(--aj-ink-secondary);">
 					<li><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Home</a></li>
 					<li><a href="<?php echo esc_url( aj_get_page_url_by_slug( 'about', '/about/' ) ); ?>">About Us</a></li>
@@ -36,7 +36,7 @@ $dentists   = get_posts( array( 'post_type' => 'aj_visiting_dentist', 'post_stat
 			</div>
 
 			<div class="editorial-card">
-				<h3>All Dental Treatments</h3>
+				<h2 style="font-size:1.5rem;">All Dental Treatments</h2>
 				<ul class="footer-links" style="margin-top:0.8rem;color:var(--aj-ink-secondary);">
 					<?php foreach ( $treatments as $t ) : ?>
 						<li><a href="<?php echo esc_url( get_permalink( $t->ID ) ); ?>"><?php echo esc_html( $t->post_title ); ?></a></li>
@@ -45,7 +45,7 @@ $dentists   = get_posts( array( 'post_type' => 'aj_visiting_dentist', 'post_stat
 			</div>
 
 			<div class="editorial-card">
-				<h3>Visiting Specialists &amp; Legal</h3>
+				<h2 style="font-size:1.5rem;">Visiting Specialists &amp; Legal</h2>
 				<ul class="footer-links" style="margin-top:0.8rem;color:var(--aj-ink-secondary);">
 					<?php foreach ( $dentists as $d ) : ?>
 						<li><a href="<?php echo esc_url( get_permalink( $d->ID ) ); ?>"><?php echo esc_html( $d->post_title ); ?></a></li>

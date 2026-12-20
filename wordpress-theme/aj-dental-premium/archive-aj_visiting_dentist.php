@@ -45,7 +45,7 @@ $docs  = get_posts(
 		</div>
 
 		<div id="aj-dentists-grid" class="grid-2">
-			<?php foreach ( $docs as $doc ) { aj_dental_render_dentist_card( $doc->ID ); } ?>
+			<?php foreach ( $docs as $doc ) { aj_dental_render_dentist_card( $doc->ID, 'h2' ); } ?>
 		</div>
 	</div>
 </section>

@@ -1,4 +1,55 @@
-import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d-engine.js';
+const ANATOMY_REGIONS = [
+  {
+    id: 'enamel',
+    index: '01',
+    name: 'Enamel',
+    subtitle: 'Outer Mineralized Shield',
+    description:
+      'The hardest mineral tissue in the human body, forming a translucent crystalline shell that protects the crown from daily chewing forces, acids, and thermal changes.',
+    treatmentLabel: 'Explore Teeth Whitening & Preventive Sealants',
+    treatmentSlug: 'cosmetic-dentistry',
+  },
+  {
+    id: 'dentin',
+    index: '02',
+    name: 'Dentin',
+    subtitle: 'Resilient Structural Core',
+    description:
+      'A dense, living mineralized layer beneath the enamel filled with microscopic tubules that cushion biting impact and transmit gentle thermal sensations.',
+    treatmentLabel: 'Explore Crowns, Fillings & Restorations',
+    treatmentSlug: 'crowns-bridges',
+  },
+  {
+    id: 'pulp',
+    index: '03',
+    name: 'Pulp',
+    subtitle: 'Living Vital Chamber',
+    description:
+      'The innermost soft-tissue core housing blood vessels, connective cells, and sensory fibers that nourish the developing tooth and maintain vitality.',
+    treatmentLabel: 'Explore Pain-Free Root Canal Therapy',
+    treatmentSlug: 'root-canal',
+  },
+  {
+    id: 'nerves',
+    index: '04',
+    name: 'Nerves',
+    subtitle: 'Sensory & Vascular Pathways',
+    description:
+      'Delicate neural filaments descending from the pulp chamber through each root canal to detect temperature, bite pressure, and protect against trauma.',
+    treatmentLabel: 'Learn About Gentle Endodontic Relief',
+    treatmentSlug: 'root-canal',
+  },
+  {
+    id: 'roots',
+    index: '05',
+    name: 'Roots',
+    subtitle: 'Alveolar Anchor System',
+    description:
+      'Bifurcated mineralized anchors embedded beneath the gumline into jawbone ligaments, stabilizing molars against powerful grinding forces.',
+    treatmentLabel: 'Explore Dental Implants & Gum Care',
+    treatmentSlug: 'dental-implants',
+  },
+];
 
 (function () {
   'use strict';
@@ -63,23 +114,10 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
   });
   updateCalmButtons();
 
-  // 2. Non-blocking Preloader
+  // 2. Non-blocking Preloader Hairline
   const preloader = document.querySelector('.aj-preloader');
   if (preloader) {
-    let seen = false;
-    try {
-      seen = sessionStorage.getItem('aj_preloader_seen') === '1';
-    } catch (e) {}
-    if (calmMode || seen) {
-      preloader.classList.add('aj-preloader--done');
-    } else {
-      setTimeout(() => {
-        preloader.classList.add('aj-preloader--done');
-        try {
-          sessionStorage.setItem('aj_preloader_seen', '1');
-        } catch (e) {}
-      }, 780);
-    }
+    requestAnimationFrame(() => preloader.classList.add('aj-preloader--done'));
   }
 
   // 3. Sticky Header & Floating WhatsApp Scroll Visibility & Mega Dropdown & Mobile Drawer
@@ -133,19 +171,23 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
     });
   }
 
-  // 4. Interactive 3D Anatomical Molar Hero
+  // 4. Interactive 3D Anatomical Molar Hero (Dynamic-Imported Only When Hero Exists; SVG Ready at 0ms)
   const viewport = document.getElementById('aj-tooth-viewport');
   if (viewport) {
     const fallback = viewport.querySelector('.tooth-svg-fallback');
     const layerButtons = document.querySelectorAll('[data-tooth-layer]');
+    const launchBtn = document.querySelector('[data-activate-3d]');
     const titleEl = document.getElementById('aj-tooth-title');
     const subEl = document.getElementById('aj-tooth-sub');
     const descEl = document.getElementById('aj-tooth-desc');
     const linkEl = document.getElementById('aj-tooth-link');
     const hintEl = document.getElementById('aj-tooth-hint');
     const initialLayer = viewport.dataset.initialLayer || 'enamel';
+    let currentLayer = initialLayer;
+    let bootStarted = false;
 
     const updateUI = (regionId) => {
+      currentLayer = regionId;
       const region = ANATOMY_REGIONS.find((r) => r.id === regionId) || ANATOMY_REGIONS[0];
       layerButtons.forEach((btn) => {
         const active = btn.dataset.toothLayer === region.id;
@@ -167,11 +209,18 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
       }
     };
 
-    const enabled3D = viewport.dataset.enable3d !== '0';
-    if (enabled3D && isWebGLAvailable()) {
+    const boot3D = async () => {
+      if (bootStarted || toothScene || viewport.dataset.enable3d === '0') return;
+      bootStarted = true;
       try {
-        toothScene = createTooth3DScene(viewport, {
-          initialRegion: initialLayer,
+        const modUrl = cfg.tooth3dUrl || new URL('./tooth3d-engine.min.js', import.meta.url).href;
+        const mod = await import(modUrl);
+        if (!mod.isWebGLAvailable()) {
+          if (launchBtn) launchBtn.hidden = true;
+          return;
+        }
+        toothScene = mod.createTooth3DScene(viewport, {
+          initialRegion: currentLayer,
           isReducedMotion: calmMode,
           onSelectRegion: (id) => updateUI(id),
           onHoverRegion: (id) => {
@@ -181,6 +230,7 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
           },
           onReady: () => {
             if (fallback) fallback.style.display = 'none';
+            if (launchBtn) launchBtn.hidden = true;
           },
         });
 
@@ -199,6 +249,35 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
       } catch (err) {
         if (fallback) fallback.style.display = 'grid';
       }
+    };
+
+    const enabled3D = viewport.dataset.enable3d !== '0';
+    const isSmallOrCoarse = window.innerWidth < 900 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+    if (enabled3D) {
+      if (isSmallOrCoarse) {
+        // Mobile: Instant interactive SVG at 0 KB JS cost; hydrate full 3D WebGL smoothly on user tap
+        if (launchBtn) {
+          launchBtn.hidden = false;
+          launchBtn.addEventListener('click', boot3D, { once: true });
+        }
+        viewport.addEventListener('pointerdown', boot3D, { once: true, passive: true });
+      } else {
+        // Desktop: Auto-hydrate after first paint/idle or immediately on hover/interaction
+        if (launchBtn) launchBtn.hidden = true;
+        viewport.addEventListener('pointerenter', boot3D, { once: true, passive: true });
+        const scheduleBoot = () => {
+          if ('requestIdleCallback' in window) {
+            window.requestIdleCallback(() => boot3D(), { timeout: 1400 });
+          } else {
+            setTimeout(() => boot3D(), 350);
+          }
+        };
+        if (document.readyState === 'complete') scheduleBoot();
+        else window.addEventListener('load', scheduleBoot, { once: true });
+      }
+    } else if (launchBtn) {
+      launchBtn.hidden = true;
     }
 
     layerButtons.forEach((btn) => {
@@ -221,201 +300,226 @@ import { ANATOMY_REGIONS, createTooth3DScene, isWebGLAvailable } from './tooth3d
     updateUI(initialLayer);
   }
 
-  // 5. GSAP Scroll Reveals with Reliable Completion & Zero-Sticky-Opacity Safeguards
+  // 5. Scroll Reveals (GSAP + ScrollTrigger when loaded on desktop; zero-cost CSS + IO on mobile/light pages)
   const revealNodes = Array.from(document.querySelectorAll('[data-reveal]'));
-  if (!calmMode && window.gsap && window.ScrollTrigger && revealNodes.length) {
-    try {
-      window.gsap.registerPlugin(window.ScrollTrigger);
+  if (!calmMode && revealNodes.length) {
+    if (window.gsap && window.ScrollTrigger) {
+      try {
+        window.gsap.registerPlugin(window.ScrollTrigger);
 
-      const finishSafetyTimers = new WeakMap();
+        const finishSafetyTimers = new WeakMap();
 
-      const clearSafetyTimer = (el) => {
-        const prev = finishSafetyTimers.get(el);
-        if (prev) {
-          clearTimeout(prev);
-          finishSafetyTimers.delete(el);
-        }
-      };
+        const clearSafetyTimer = (el) => {
+          const prev = finishSafetyTimers.get(el);
+          if (prev) {
+            clearTimeout(prev);
+            finishSafetyTimers.delete(el);
+          }
+        };
 
-      const scheduleSafetyCompletion = (el, delayMs = 1350) => {
-        clearSafetyTimer(el);
-        const timer = setTimeout(() => {
-          finishSafetyTimers.delete(el);
-          if (el.dataset.ajRevealed !== '1') {
-            const st = revealTweens.get(el);
-            if (st?.scrollTrigger) st.scrollTrigger.kill();
-            if (st) st.kill();
+        const scheduleSafetyCompletion = (el, delayMs = 1350) => {
+          clearSafetyTimer(el);
+          const timer = setTimeout(() => {
+            finishSafetyTimers.delete(el);
+            if (el.dataset.ajRevealed !== '1') {
+              const st = revealTweens.get(el);
+              if (st?.scrollTrigger) st.scrollTrigger.kill();
+              if (st) st.kill();
+              window.gsap.killTweensOf(el);
+              clearRevealStyles(el);
+            }
+          }, delayMs);
+          finishSafetyTimers.set(el, timer);
+        };
+
+        const forceReveal = (el, immediate = false) => {
+          if (!el || el.dataset.ajRevealed === '1') return;
+          if (!immediate && !calmMode && el.dataset.ajRevealing === '1') return;
+
+          const existingTween = revealTweens.get(el);
+          if (existingTween) {
+            if (existingTween.scrollTrigger) existingTween.scrollTrigger.kill();
+            existingTween.kill();
+            revealTweens.delete(el);
+          }
+
+          if (immediate || calmMode) {
+            clearSafetyTimer(el);
             window.gsap.killTweensOf(el);
             clearRevealStyles(el);
-          }
-        }, delayMs);
-        finishSafetyTimers.set(el, timer);
-      };
-
-      const forceReveal = (el, immediate = false) => {
-        if (!el || el.dataset.ajRevealed === '1') return;
-        if (!immediate && !calmMode && el.dataset.ajRevealing === '1') return;
-
-        const existingTween = revealTweens.get(el);
-        if (existingTween) {
-          if (existingTween.scrollTrigger) existingTween.scrollTrigger.kill();
-          existingTween.kill();
-          revealTweens.delete(el);
-        }
-
-        if (immediate || calmMode) {
-          clearSafetyTimer(el);
-          window.gsap.killTweensOf(el);
-          clearRevealStyles(el);
-          return;
-        }
-
-        el.dataset.ajRevealing = '1';
-        const fallbackTween = window.gsap.to(el, {
-          y: 0,
-          opacity: 1,
-          duration: 0.48,
-          ease: 'power3.out',
-          overwrite: 'auto',
-          clearProps: 'transform,opacity,willChange',
-          onComplete: () => clearRevealStyles(el),
-        });
-        revealTweens.set(el, fallbackTween);
-        scheduleSafetyCompletion(el, 900);
-      };
-
-      revealNodes.forEach((el, idx) => {
-        const delaySec = Math.min((idx % 4) * 0.06, 0.24);
-        const tween = window.gsap.fromTo(
-          el,
-          { y: 26, opacity: 0 },
-          {
-            y: 0,
-            opacity: 1,
-            duration: 0.72,
-            delay: delaySec,
-            ease: 'power3.out',
-            clearProps: 'transform,opacity,willChange',
-            onStart: () => {
-              el.dataset.ajRevealing = '1';
-              scheduleSafetyCompletion(el, 1200);
-            },
-            onComplete: () => {
-              clearRevealStyles(el);
-            },
-            scrollTrigger: {
-              trigger: el,
-              start: 'top 90%',
-              once: true,
-            },
-          }
-        );
-        revealTweens.set(el, tween);
-      });
-
-      const checkViewportReveals = () => {
-        const vh = window.innerHeight || document.documentElement.clientHeight || 900;
-        const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
-
-        revealNodes.forEach((el) => {
-          if (el.dataset.ajRevealed === '1') return;
-
-          const rect = el.getBoundingClientRect();
-          // Already scrolled above the viewport -> show immediately with zero delay
-          if (rect.bottom <= 0) {
-            forceReveal(el, true);
             return;
           }
 
-          // Visible in viewport or reached bottom of page -> ensure tween runs or recover if stalled
-          if (atBottom || rect.top < vh * 0.96) {
-            if (el.dataset.ajRevealing === '1') return;
-            const tween = revealTweens.get(el);
-            const active = !!(tween && (tween.isActive() || (tween.progress() > 0 && tween.progress() < 1)));
-            if (!active) {
-              forceReveal(el, atBottom);
-            }
-          }
-        });
-      };
+          el.dataset.ajRevealing = '1';
+          const fallbackTween = window.gsap.to(el, {
+            y: 0,
+            opacity: 1,
+            duration: 0.48,
+            ease: 'power3.out',
+            overwrite: 'auto',
+            clearProps: 'transform,opacity,willChange',
+            onComplete: () => clearRevealStyles(el),
+          });
+          revealTweens.set(el, fallbackTween);
+          scheduleSafetyCompletion(el, 900);
+        };
 
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              const target = entry.target;
-              if (target.dataset.ajRevealed === '1') {
-                io.unobserve(target);
-                return;
+        revealNodes.forEach((el, idx) => {
+          const delaySec = Math.min((idx % 4) * 0.06, 0.24);
+          const tween = window.gsap.fromTo(
+            el,
+            { y: 26, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.72,
+              delay: delaySec,
+              ease: 'power3.out',
+              clearProps: 'transform,opacity,willChange',
+              onStart: () => {
+                el.dataset.ajRevealing = '1';
+                scheduleSafetyCompletion(el, 1200);
+              },
+              onComplete: () => {
+                clearRevealStyles(el);
+              },
+              scrollTrigger: {
+                trigger: el,
+                start: 'top 90%',
+                once: true,
+              },
+            }
+          );
+          revealTweens.set(el, tween);
+        });
+
+        const checkViewportReveals = () => {
+          const vh = window.innerHeight || document.documentElement.clientHeight || 900;
+          const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48;
+
+          revealNodes.forEach((el) => {
+            if (el.dataset.ajRevealed === '1') return;
+
+            const rect = el.getBoundingClientRect();
+            if (rect.bottom <= 0) {
+              forceReveal(el, true);
+              return;
+            }
+
+            if (atBottom || rect.top < vh * 0.96) {
+              if (el.dataset.ajRevealing === '1') return;
+              const tween = revealTweens.get(el);
+              const active = !!(tween && (tween.isActive() || (tween.progress() > 0 && tween.progress() < 1)));
+              if (!active) {
+                forceReveal(el, atBottom);
               }
-              if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) {
-                io.unobserve(target);
-                const passedAbove = entry.boundingClientRect.bottom <= 0;
-                if (passedAbove) {
-                  forceReveal(target, true);
-                } else {
-                  setTimeout(() => {
-                    if (target.dataset.ajRevealed !== '1' && target.dataset.ajRevealing !== '1') {
-                      const op = parseFloat(window.getComputedStyle(target).opacity);
-                      if (Number.isNaN(op) || op < 0.98) {
-                        forceReveal(target, false);
-                      } else {
-                        clearRevealStyles(target);
-                      }
-                    }
-                  }, 180);
+            }
+          });
+        };
+
+        if ('IntersectionObserver' in window) {
+          const io = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                const target = entry.target;
+                if (target.dataset.ajRevealed === '1') {
+                  io.unobserve(target);
+                  return;
                 }
-              }
+                if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) {
+                  io.unobserve(target);
+                  const passedAbove = entry.boundingClientRect.bottom <= 0;
+                  if (passedAbove) {
+                    forceReveal(target, true);
+                  } else {
+                    setTimeout(() => {
+                      if (target.dataset.ajRevealed !== '1' && target.dataset.ajRevealing !== '1') {
+                        const op = parseFloat(window.getComputedStyle(target).opacity);
+                        if (Number.isNaN(op) || op < 0.98) {
+                          forceReveal(target, false);
+                        } else {
+                          clearRevealStyles(target);
+                        }
+                      }
+                    }, 180);
+                  }
+                }
+              });
+            },
+            { threshold: 0.01 }
+          );
+          revealNodes.forEach((el) => io.observe(el));
+        }
+
+        let refreshTimer = null;
+        const scheduleLayoutRefresh = () => {
+          if (refreshTimer) clearTimeout(refreshTimer);
+          refreshTimer = setTimeout(() => {
+            if (window.ScrollTrigger) {
+              window.ScrollTrigger.refresh();
+            }
+            checkViewportReveals();
+          }, 80);
+        };
+
+        let scrollCheckRaf = null;
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (scrollCheckRaf) return;
+            scrollCheckRaf = window.requestAnimationFrame(() => {
+              scrollCheckRaf = null;
+              checkViewportReveals();
             });
           },
-          { threshold: 0.01 }
+          { passive: true }
         );
-        revealNodes.forEach((el) => io.observe(el));
-      }
 
-      // Only refresh ScrollTrigger on layout-changing events (NOT on scroll!)
-      let refreshTimer = null;
-      const scheduleLayoutRefresh = () => {
-        if (refreshTimer) clearTimeout(refreshTimer);
-        refreshTimer = setTimeout(() => {
-          if (window.ScrollTrigger) {
-            window.ScrollTrigger.refresh();
+        window.addEventListener('resize', scheduleLayoutRefresh, { passive: true });
+        window.addEventListener('load', scheduleLayoutRefresh, { once: true });
+
+        document.querySelectorAll('img').forEach((img) => {
+          if (!img.complete) {
+            img.addEventListener('load', scheduleLayoutRefresh, { once: true });
+            img.addEventListener('error', scheduleLayoutRefresh, { once: true });
           }
-          checkViewportReveals();
-        }, 80);
-      };
+        });
 
-      let scrollCheckRaf = null;
-      window.addEventListener(
-        'scroll',
-        () => {
-          if (scrollCheckRaf) return;
-          scrollCheckRaf = window.requestAnimationFrame(() => {
-            scrollCheckRaf = null;
-            checkViewportReveals();
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(scheduleLayoutRefresh).catch(() => {});
+        }
+
+        setTimeout(() => {
+          scheduleLayoutRefresh();
+        }, 120);
+      } catch (err) {
+        revealNodes.forEach(clearRevealStyles);
+      }
+    } else if ('IntersectionObserver' in window) {
+      // Lightweight CSS + IO reveals (zero GSAP parse overhead on mobile)
+      const vh = window.innerHeight || 900;
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting || entry.boundingClientRect.bottom <= 0) {
+              entry.target.classList.add('aj-revealed');
+              entry.target.dataset.ajRevealed = '1';
+              io.unobserve(entry.target);
+            }
           });
         },
-        { passive: true }
+        { threshold: 0.01 }
       );
-
-      window.addEventListener('resize', scheduleLayoutRefresh, { passive: true });
-      window.addEventListener('load', scheduleLayoutRefresh, { once: true });
-
-      document.querySelectorAll('img').forEach((img) => {
-        if (!img.complete) {
-          img.addEventListener('load', scheduleLayoutRefresh, { once: true });
-          img.addEventListener('error', scheduleLayoutRefresh, { once: true });
+      revealNodes.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 0.95) {
+          el.dataset.ajRevealed = '1';
+        } else {
+          el.classList.add('aj-css-reveal');
+          io.observe(el);
         }
       });
-
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(scheduleLayoutRefresh).catch(() => {});
-      }
-
-      setTimeout(() => {
-        scheduleLayoutRefresh();
-      }, 120);
-    } catch (err) {
+    } else {
       revealNodes.forEach(clearRevealStyles);
     }
   } else {

@@ -6,6 +6,18 @@
   will-change: transform, opacity;
 }
 
+[data-reveal].aj-css-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.48s var(--ease-editorial), transform 0.48s var(--ease-editorial);
+}
+
+[data-reveal].aj-css-reveal.aj-revealed {
+  opacity: 1;
+  transform: none;
+  will-change: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .aj-preloader {
     display: none !important;

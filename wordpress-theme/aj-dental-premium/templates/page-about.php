@@ -78,13 +78,7 @@ $show_default_intro = ! $has_gutenberg || 'replace_intro' !== $about['gutenberg_
 			</div>
 
 			<div class="framed-photo framed-photo--about-operatory" data-reveal>
-				<img
-					src="<?php echo esc_url( $about['operatory_photo'] ); ?>"
-					alt="<?php echo esc_attr__( 'Dental operatory chair and ultrasonic tools at AJ Multispeciality Dental Clinic', 'aj-dental-premium' ); ?>"
-					width="590"
-					height="690"
-					loading="lazy"
-				/>
+				<?php echo aj_render_img( $about['operatory_photo'], __( 'Dental operatory chair and ultrasonic tools at AJ Multispeciality Dental Clinic', 'aj-dental-premium' ), 590, 690, array( 'eager' => true, 'priority' => true, 'sizes' => '(max-width:768px) 92vw, 480px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<?php if ( $about['operatory_caption_title'] || $about['operatory_caption_sub'] ) : ?>
 					<div class="framed-photo__caption">
 						<?php if ( $about['operatory_caption_title'] ) : ?>
@@ -106,13 +100,7 @@ $show_default_intro = ! $has_gutenberg || 'replace_intro' !== $about['gutenberg_
 	<div class="container">
 		<div class="split-feature split-feature--reverse">
 			<div class="framed-photo framed-photo--about-director" data-reveal>
-				<img
-					src="<?php echo esc_url( $about['director_photo'] ); ?>"
-					alt="<?php echo esc_attr( $cfg['director'] . ' at ' . $cfg['name'] . ' reception in West Tambaram' ); ?>"
-					width="1400"
-					height="933"
-					loading="lazy"
-				/>
+				<?php echo aj_render_img( $about['director_photo'], $cfg['director'] . ' at ' . $cfg['name'] . ' reception in West Tambaram', 1400, 933, array( 'sizes' => '(max-width:768px) 92vw, 560px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 				<div class="framed-photo__caption">
 					<div class="framed-photo__caption-title"><?php echo esc_html( $cfg['director'] ); ?></div>
 					<div class="framed-photo__caption-sub"><?php echo esc_html( $cfg['director_role'] ); ?></div>

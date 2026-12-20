@@ -9,6 +9,7 @@ $initial_layer = aj_mod( 'aj_hero_initial_layer', 'enamel' );
 	<div class="tooth-explorer__topbar">
 		<span class="tooth-explorer__label"><?php esc_html_e( 'Interactive Molar Anatomy', 'aj-dental-premium' ); ?></span>
 		<span class="tooth-explorer__hint" id="aj-tooth-hint"><?php esc_html_e( 'Drag to rotate • Click any tissue layer', 'aj-dental-premium' ); ?></span>
+		<button type="button" class="tooth-3d-launch" data-activate-3d hidden><?php esc_html_e( 'Enable Interactive 3D', 'aj-dental-premium' ); ?></button>
 	</div>
 
 	<div class="tooth-viewport" id="aj-tooth-viewport" data-enable3d="<?php echo esc_attr( $enable_3d ); ?>" data-initial-layer="<?php echo esc_attr( $initial_layer ); ?>">
@@ -47,7 +48,7 @@ $initial_layer = aj_mod( 'aj_hero_initial_layer', 'enamel' );
 
 	<div class="tooth-info-card" aria-live="polite">
 		<div class="tooth-info-card__head">
-			<h3 class="tooth-info-card__title" id="aj-tooth-title">01. Enamel</h3>
+			<h2 class="tooth-info-card__title" id="aj-tooth-title">01. Enamel</h2>
 			<span class="tooth-info-card__tag" id="aj-tooth-sub">Outer Mineralized Shield</span>
 		</div>
 		<p class="tooth-info-card__desc" id="aj-tooth-desc">

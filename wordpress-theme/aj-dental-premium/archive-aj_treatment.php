@@ -28,8 +28,8 @@ $posts = get_posts( array( 'post_type' => 'aj_treatment', 'post_status' => 'publ
 		</div>
 
 		<div id="aj-all-treatments" class="grid-3">
-			<?php foreach ( $posts as $p ) : ?>
-				<?php get_template_part( 'template-parts/treatment-card', null, array( 'post_id' => $p->ID ) ); ?>
+			<?php foreach ( $posts as $idx => $p ) : ?>
+				<?php get_template_part( 'template-parts/treatment-card', null, array( 'post_id' => $p->ID, 'eager' => ( 0 === $idx ), 'priority' => ( 0 === $idx ), 'heading_tag' => 'h2' ) ); ?>
 			<?php endforeach; ?>
 		</div>
 	</div>

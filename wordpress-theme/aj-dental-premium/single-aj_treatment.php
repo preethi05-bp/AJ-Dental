@@ -44,7 +44,7 @@ while ( have_posts() ) :
 				<?php if ( 'dental-trauma' === $slug && ! has_post_thumbnail() ) : ?>
 					<?php get_template_part( 'template-parts/trauma-visual' ); ?>
 				<?php elseif ( $img_url ) : ?>
-					<div class="framed-photo" style="aspect-ratio:16/10;"><img src="<?php echo esc_url( $img_url ); ?>" alt="<?php the_title_attribute(); ?>" width="960" height="640" /></div>
+					<div class="framed-photo" style="aspect-ratio:16/10;"><?php echo aj_render_img( $img_url, get_the_title() . ' treatment in West Tambaram', 960, 640, array( 'eager' => true, 'priority' => true, 'sizes' => '(max-width:768px) 92vw, 560px' ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?></div>
 				<?php endif; ?>
 			</div>
 		</div>
