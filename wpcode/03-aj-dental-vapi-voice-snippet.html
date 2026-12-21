@@ -1,0 +1,107 @@
+<!--
+  AJ Multispeciality Dental Clinic — Vapi Voice Assistant (WPCode Replacement Snippet)
+  WPCode Settings:
+    - Code Type: HTML Snippet
+    - Location: Site Wide Footer
+    - Replace YOUR_VAPI_ASSISTANT_ID and YOUR_VAPI_PUBLIC_KEY with your EXISTING values.
+    - Never commit real keys/IDs into Git.
+  Real SDK state classes (.vapi-btn-is-idle / -is-loading / -is-active / -is-speaking)
+  are styled by 01-aj-dental-ai-concierge-styles.css — zero fake listening/speaking animations.
+-->
+<script>
+  (function (d, t) {
+    // Prevent duplicate script/widget initialization
+    if (window.__ajVapiInitialized || d.getElementById('aj-vapi-sdk-script')) {
+      return;
+    }
+    window.__ajVapiInitialized = true;
+
+    var assistant = 'YOUR_VAPI_ASSISTANT_ID'; // Preserve your existing assistant ID
+    var apiKey = 'YOUR_VAPI_PUBLIC_KEY';      // Preserve your existing public key
+
+    // Lightweight inline SVG mic icons in brand ivory (#F8F6F0) and champagne gold (#C4A46B)
+    var micIcon = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F8F6F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>' +
+      '<path d="M19 10v2a7 7 0 0 1-14 0v-2"/>' +
+      '<line x1="12" x2="12" y1="19" y2="22"/>' +
+      '</svg>'
+    );
+
+    var endIcon = 'data:image/svg+xml,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E2C799" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M10.68 13.31a16 16 0 0 0 3.41 2.6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7 2 2 0 0 1 1.72 2v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.42 19.42 0 0 1-3.33-2.67m-2.67-3.34a19.79 19.79 0 0 1-3.07-8.63A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91"/>' +
+      '<line x1="22" x2="2" y1="2" y2="22"/>' +
+      '</svg>'
+    );
+
+    var buttonConfig = {
+      position: 'bottom-right',
+      offset: '20px',
+      width: '52px',
+      height: '52px',
+      idle: {
+        color: 'rgb(36, 76, 58)',
+        type: 'pill',
+        title: 'AJ Dental Voice Assistant',
+        subtitle: 'Speak with our dental assistant.',
+        icon: micIcon
+      },
+      loading: {
+        color: 'rgb(37, 53, 45)',
+        type: 'pill',
+        title: 'Connecting...',
+        subtitle: 'Requesting microphone access',
+        icon: micIcon
+      },
+      active: {
+        color: 'rgb(37, 53, 45)',
+        type: 'pill',
+        title: 'Call in progress',
+        subtitle: 'Tap to end voice call',
+        icon: endIcon
+      }
+    };
+
+    var g = d.createElement(t);
+    var s = d.getElementsByTagName(t)[0];
+    g.id = 'aj-vapi-sdk-script';
+    g.src = 'https://cdn.jsdelivr.net/gh/VapiAI/html-script-tag@latest/dist/assets/index.js';
+    g.defer = true;
+    g.async = true;
+    s.parentNode.insertBefore(g, s);
+
+    g.onload = function () {
+      if (!window.vapiSDK) return;
+
+      window.ajVapiInstance = window.vapiSDK.run({
+        apiKey: apiKey,
+        assistant: assistant,
+        config: buttonConfig
+      });
+
+      // Enhance keyboard accessibility & ARIA labeling strictly using real button DOM
+      var setA11y = function (label) {
+        var btn = d.querySelector('.vapi-btn');
+        if (btn) {
+          btn.setAttribute('aria-label', label);
+          btn.setAttribute('type', 'button');
+        }
+      };
+
+      setTimeout(function () {
+        setA11y('Start call with AJ Dental Voice Assistant');
+      }, 400);
+
+      // Bind real Vapi events only (no simulated states)
+      if (window.ajVapiInstance && typeof window.ajVapiInstance.on === 'function') {
+        window.ajVapiInstance.on('call-start', function () {
+          setA11y('End active call with AJ Dental Voice Assistant');
+        });
+        window.ajVapiInstance.on('call-end', function () {
+          setA11y('Start call with AJ Dental Voice Assistant');
+        });
+      }
+    };
+  })(document, 'script');
+</script>

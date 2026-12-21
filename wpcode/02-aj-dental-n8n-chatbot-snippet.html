@@ -1,0 +1,59 @@
+<!--
+  AJ Multispeciality Dental Clinic — n8n Text Chatbot (WPCode Replacement Snippet)
+  WPCode Settings:
+    - Code Type: HTML Snippet
+    - Location: Site Wide Footer
+    - Keep your EXISTING production webhook URL below (never commit real URLs to Git).
+  Dependencies: Requires 01-aj-dental-ai-concierge-styles.css active in Site Wide Header.
+-->
+<link href="https://cdn.jsdelivr.net/npm/@n8n/chat/dist/style.css" rel="stylesheet" />
+
+<script type="module">
+  // Prevent duplicate widget initialization if snippet loads more than once
+  if (!window.__ajN8nChatInitialized) {
+    window.__ajN8nChatInitialized = true;
+
+    const { createChat } = await import('https://cdn.jsdelivr.net/npm/@n8n/chat/dist/chat.bundle.es.js');
+
+    createChat({
+      webhookUrl: 'YOUR_N8N_CHAT_WEBHOOK_URL',
+      mode: 'window',
+      showWelcomeScreen: false,
+      defaultLanguage: 'en',
+      loadPreviousSession: true,
+      initialMessages: [
+        'Welcome to AJ Multispeciality Dental Clinic!',
+        'How may I assist you today?'
+      ],
+      i18n: {
+        en: {
+          title: 'AJ Dental Assistant',
+          subtitle: 'How can we help you?',
+          footer: '',
+          getStarted: 'New Conversation',
+          inputPlaceholder: 'Ask us a question...'
+        }
+      }
+    });
+
+    // Observe actual n8n chat window visibility to shift the Vapi launcher cleanly
+    // when open (no overlap between open chat panel and voice launcher).
+    const syncChatOpenState = () => {
+      const win = document.querySelector('#n8n-chat .chat-window, .chat-window-wrapper .chat-window');
+      if (!win) return;
+      const st = window.getComputedStyle(win);
+      const isOpen = st.display !== 'none' && st.visibility !== 'hidden' && st.opacity !== '0' && win.offsetHeight > 40;
+      document.body.classList.toggle('aj-chat-open', isOpen);
+      const toggle = document.querySelector('#n8n-chat .chat-window-toggle, .chat-window-wrapper .chat-window-toggle');
+      if (toggle) {
+        toggle.setAttribute('aria-label', isOpen ? 'Close AJ Dental Assistant chat' : 'Open AJ Dental Assistant chat');
+        toggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      }
+    };
+
+    const observer = new MutationObserver(syncChatOpenState);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    window.addEventListener('resize', syncChatOpenState, { passive: true });
+    setTimeout(syncChatOpenState, 400);
+  }
+</script>
