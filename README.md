@@ -176,19 +176,19 @@ The project emphasizes:
 ## Website Screenshots
 
 ### Homepage
-![Homepage](screenshots/homepage.png)
+![homepage](screenshots/homepage.png)
 
 ### Interactive 3D Tooth Experience
-![3D Tooth](screenshots/3d-tooth.png)
+![3d tooth](screenshots/3d-tooth.png)
 
 ### Appointment Booking
-![Appointment Booking](screenshots/appointment-booking.png)
+![appointment booking](screenshots/appointment-booking.png)
 
 ### About & Dentists
-![About and Dentists](screenshots/about-dentists.png)
+![about and dentists](screenshots/about-dentists.png)
 
 ### Contact
-![Contact](screenshots/contact.png)
+![contact](screenshots/contact.png)
 
 ## License
 
