@@ -109,12 +109,6 @@ function aj_dental_enqueue_assets() {
 	remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
 	remove_action( 'wp_print_styles', 'print_emoji_styles' );
 
-	$has_reveals = is_front_page()
-		|| aj_is_about_page()
-		|| is_post_type_archive( array( 'aj_treatment', 'aj_visiting_dentist' ) )
-		|| is_singular( 'aj_treatment' )
-		|| is_page( array( 'gallery', 'riyas-pedo-care' ) );
-
 	$main_js_rel = file_exists( AJ_THEME_DIR . '/assets/js/aj-theme.min.js' )
 		? '/assets/js/aj-theme.min.js'
 		: '/assets/js/aj-theme.js';
@@ -124,12 +118,8 @@ function aj_dental_enqueue_assets() {
 		? '/assets/js/tooth3d-engine.min.js'
 		: '/assets/js/tooth3d-engine.js';
 
-	// Conditional desktop-only deferred GSAP + ScrollTrigger (0 KB on mobile; uses crisp CSS IO transitions)
-	if ( $has_reveals && ! wp_is_mobile() ) {
-		wp_enqueue_script( 'aj-gsap', AJ_THEME_URI . '/assets/vendor/gsap.min.js', array(), '3.12.7', array( 'strategy' => 'defer', 'in_footer' => true ) );
-		wp_enqueue_script( 'aj-scrolltrigger', AJ_THEME_URI . '/assets/vendor/ScrollTrigger.min.js', array( 'aj-gsap' ), '3.12.7', array( 'strategy' => 'defer', 'in_footer' => true ) );
-	}
-
+	// Unified lightweight CSS + IntersectionObserver reveals on both desktop and mobile
+	// (eliminates 115.6 KB GSAP/ScrollTrigger JS & scroll-handler layout thrashing on desktop).
 	wp_enqueue_script( 'aj-theme-module', AJ_THEME_URI . $main_js_rel, array(), $main_js_ver, true );
 
 	wp_localize_script(

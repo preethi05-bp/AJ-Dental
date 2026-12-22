@@ -2,13 +2,10 @@
    Motion Helpers & Reduced-Motion Safety
    ========================================================================== */
 
-[data-reveal] {
-  will-change: transform, opacity;
-}
-
 [data-reveal].aj-css-reveal {
   opacity: 0;
   transform: translateY(18px);
+  will-change: transform, opacity;
   transition: opacity 0.48s var(--ease-editorial), transform 0.48s var(--ease-editorial);
 }
 

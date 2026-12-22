@@ -219,7 +219,7 @@ export function createTooth3DScene(container, options = {}) {
     alpha: true,
     powerPreference: 'default',
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
   renderer.setSize(width, height);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.14;
@@ -248,8 +248,8 @@ export function createTooth3DScene(container, options = {}) {
   rootGroup.position.y = 0.08;
   scene.add(rootGroup);
 
-  const uSegs = isMobile ? 22 : 34;
-  const vSegs = isMobile ? 16 : 24;
+  const uSegs = isMobile ? 22 : 28;
+  const vSegs = isMobile ? 16 : 20;
 
   // 1. OUTER ENAMEL CROWN
   const enamelGeo = buildCutawayShellGeometry({
@@ -652,8 +652,12 @@ export function createTooth3DScene(container, options = {}) {
 
   applyRegionPreset(initialRegion);
   stepState();
-  renderer.render(scene, camera);
-  onReady();
+  // Defer first WebGL shader compile + draw by one frame so geometry init & draw stay under 50ms
+  requestAnimationFrame(() => {
+    if (disposed) return;
+    renderer.render(scene, camera);
+    onReady();
+  });
 
   return {
     selectRegion(id) {

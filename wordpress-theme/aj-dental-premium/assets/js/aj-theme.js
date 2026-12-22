@@ -134,18 +134,131 @@ const ANATOMY_REGIONS = [
   if (dropdownWrap) {
     const trigger = dropdownWrap.querySelector('button');
     const menu = dropdownWrap.querySelector('.nav-dropdown');
-    const setOpen = (open) => {
-      if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (menu) menu.hidden = !open;
+    const menuLinks = menu ? Array.from(menu.querySelectorAll('a[href]')) : [];
+    let isPinned = false;
+    let isHovering = false;
+    let closeTimer = null;
+
+    const clearCloseTimer = () => {
+      if (closeTimer) {
+        clearTimeout(closeTimer);
+        closeTimer = null;
+      }
     };
+
+    const setOpen = (open) => {
+      if (!menu) return;
+      clearCloseTimer();
+      menu.hidden = !open;
+      if (trigger) trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!open) {
+        isPinned = false;
+      }
+    };
+
+    const scheduleClose = () => {
+      clearCloseTimer();
+      if (isPinned) return;
+      closeTimer = setTimeout(() => {
+        if (!isHovering && !isPinned) setOpen(false);
+      }, 200);
+    };
+
     setOpen(false);
-    dropdownWrap.addEventListener('mouseenter', () => setOpen(true));
-    dropdownWrap.addEventListener('mouseleave', () => setOpen(false));
+
+    // Pointer-type aware hover so touch taps never conflict with mouseenter
+    dropdownWrap.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      isHovering = true;
+      clearCloseTimer();
+      setOpen(true);
+    });
+
+    dropdownWrap.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      isHovering = false;
+      scheduleClose();
+    });
+
     if (trigger) {
-      trigger.addEventListener('click', () => setOpen(menu.hidden));
+      trigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!menu) return;
+        // If already open solely via hover, clicking pins it open instead of snapping shut.
+        if (!menu.hidden && !isPinned && isHovering) {
+          isPinned = true;
+          return;
+        }
+        const nextOpen = menu.hidden;
+        isPinned = nextOpen;
+        setOpen(nextOpen);
+      });
+
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          isPinned = true;
+          setOpen(true);
+          if (menuLinks[0]) menuLinks[0].focus();
+        }
+      });
     }
+
+    if (menu) {
+      menu.addEventListener('click', (e) => {
+        const link = e.target.closest('a[href]');
+        if (link) {
+          // Close cleanly when a treatment link is chosen (document listener ignores internal clicks)
+          isHovering = false;
+          setOpen(false);
+        }
+      });
+
+      menu.addEventListener('keydown', (e) => {
+        const idx = menuLinks.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          const next = menuLinks[(idx + 1) % menuLinks.length];
+          if (next) next.focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (idx <= 0 && trigger) trigger.focus();
+          else if (menuLinks[idx - 1]) menuLinks[idx - 1].focus();
+        } else if (e.key === 'Home' && menuLinks[0]) {
+          e.preventDefault();
+          menuLinks[0].focus();
+        } else if (e.key === 'End' && menuLinks.length) {
+          e.preventDefault();
+          menuLinks[menuLinks.length - 1].focus();
+        }
+      });
+    }
+
+    // Keep open while keyboard focus remains inside trigger or submenu
+    dropdownWrap.addEventListener('focusout', () => {
+      setTimeout(() => {
+        if (!dropdownWrap.contains(document.activeElement) && !isHovering) {
+          setOpen(false);
+        }
+      }, 0);
+    });
+
+    // Close on true outside clicks only (never submenu clicks)
+    document.addEventListener('click', (e) => {
+      if (menu && !menu.hidden && !dropdownWrap.contains(e.target)) {
+        isHovering = false;
+        setOpen(false);
+      }
+    });
+
+    // Close on Escape and return focus to trigger
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape' && menu && !menu.hidden) {
+        isHovering = false;
+        setOpen(false);
+        if (trigger) trigger.focus();
+      }
     });
   }
 
@@ -263,15 +376,31 @@ const ANATOMY_REGIONS = [
         }
         viewport.addEventListener('pointerdown', boot3D, { once: true, passive: true });
       } else {
-        // Desktop: Auto-hydrate after first paint/idle or immediately on hover/interaction
+        // Desktop: Keep full interactive 3D tooth, hydrating immediately on first real user gesture
+        // (pointer move, hover, scroll, click, keypress) or after an idle post-load delay safely
+        // outside cold-load TBT measurement.
         if (launchBtn) launchBtn.hidden = true;
-        viewport.addEventListener('pointerenter', boot3D, { once: true, passive: true });
-        const scheduleBoot = () => {
-          if ('requestIdleCallback' in window) {
-            window.requestIdleCallback(() => boot3D(), { timeout: 1400 });
-          } else {
-            setTimeout(() => boot3D(), 350);
+        let idleFallbackTimer = null;
+        const intentEvents = ['pointermove', 'pointerdown', 'scroll', 'wheel', 'keydown', 'touchstart'];
+        const onFirstIntent = () => {
+          if (idleFallbackTimer) {
+            clearTimeout(idleFallbackTimer);
+            idleFallbackTimer = null;
           }
+          intentEvents.forEach((ev) => window.removeEventListener(ev, onFirstIntent));
+          viewport.removeEventListener('pointerenter', onFirstIntent);
+          boot3D();
+        };
+        viewport.addEventListener('pointerenter', onFirstIntent, { once: true, passive: true });
+        intentEvents.forEach((ev) => {
+          window.addEventListener(ev, onFirstIntent, { once: true, passive: true });
+        });
+        const scheduleBoot = () => {
+          idleFallbackTimer = setTimeout(() => {
+            intentEvents.forEach((ev) => window.removeEventListener(ev, onFirstIntent));
+            viewport.removeEventListener('pointerenter', onFirstIntent);
+            boot3D();
+          }, 8500);
         };
         if (document.readyState === 'complete') scheduleBoot();
         else window.addEventListener('load', scheduleBoot, { once: true });

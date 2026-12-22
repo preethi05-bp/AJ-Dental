@@ -187,6 +187,7 @@
 /* Mega Dropdown */
 .nav-dropdown-wrap {
   position: relative;
+  z-index: 960;
 }
 
 .nav-dropdown {
@@ -194,7 +195,7 @@
   top: calc(100% + 10px);
   left: 50%;
   transform: translateX(-50%);
-  width: 640px;
+  width: min(640px, calc(100vw - 24px));
   background: var(--aj-surface);
   border: 1px solid var(--aj-border);
   border-radius: var(--radius-lg);
@@ -203,7 +204,23 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.45rem 0.9rem;
-  z-index: 950;
+  z-index: 970;
+}
+
+/* Wide invisible bridge connecting trigger and entire submenu top edge (covers diagonal sweeps too) */
+.nav-dropdown::before {
+  content: '';
+  position: absolute;
+  left: -36px;
+  right: -36px;
+  top: -18px;
+  height: 22px;
+}
+
+/* Guarantee author display:grid never overrides the native hidden attribute */
+.nav-dropdown[hidden],
+.mobile-drawer[hidden] {
+  display: none !important;
 }
 
 .nav-dropdown__item {
@@ -214,8 +231,11 @@
   transition: background-color var(--dur-fast) ease;
 }
 
-.nav-dropdown__item:hover {
+.nav-dropdown__item:hover,
+.nav-dropdown__item:focus-visible {
   background: var(--aj-ivory);
+  outline: 2px solid var(--aj-champagne);
+  outline-offset: -2px;
 }
 
 .nav-dropdown__title {
