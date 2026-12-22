@@ -175,20 +175,20 @@ The project emphasizes:
 
 ## Website Screenshots
 
-### Homepage
-![homepage](screenshots/homepage.png)
+### 1. Homepage
+![AJ Dental Homepage](screenshots/homepage.png)
 
-### Interactive 3D Tooth Experience
-![3d tooth](screenshots/3d-tooth.png)
+### 2. Interactive 3D Tooth Experience
+![Interactive 3D Tooth](screenshots/d-tooth.png)
 
-### Appointment Booking
-![appointment booking](screenshots/appointment-booking.png)
+### 3. Appointment Booking
+![Appointment Booking](screenshots/appointment-booking.png)
 
-### About & Dentists
-![about and dentists](screenshots/about-dentists.png)
+### 4. About & Dentists
+![About and Dentists](screenshots/about-dentists.png)
 
-### Contact
-![contact](screenshots/contact.png)
+### 5. Contact
+![Contact Page](screenshots/contact.png)
 
 ## License
 
